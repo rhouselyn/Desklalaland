@@ -1,5 +1,5 @@
 'use strict';
-const petDefaults={engine:47,enabled:1,breed:'ragdoll',scale:53,badges:1,through:1,topmost:1,x:-99999,y:-99999,layout:'65',orientation:'cat',sound:0,privacy:1,mcp:0,paused:0};
+const petDefaults={engine:47,enabled:1,breed:'shush',scale:53,badges:1,through:1,topmost:1,x:-99999,y:-99999,layout:'65',orientation:'cat',sound:0,privacy:1,mcp:0,paused:0};
 let petState={v:{...petDefaults},running:false,total:0,kpm:0,cats:null,error:''};
 let desklandSection='themes',petCardSignature='';
 const escapePet=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

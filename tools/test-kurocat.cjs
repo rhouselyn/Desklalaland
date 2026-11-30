@@ -14,7 +14,7 @@ const ctx=vm.createContext({document:{getElementById:get,querySelectorAll:()=>[]
  send:m=>sent.push(m),layoutPreview(){}});
 vm.runInContext(read('prototype/pets.js'),ctx);
 const run=code=>vm.runInContext(code,ctx);
-assert.equal(run('petState.v.breed'),'ragdoll');
+assert.equal(run('petState.v.breed'),'shush');
 assert.equal(run('petState.v.scale'),53);
 assert.equal(run('petState.v.enabled'),1);
 assert.equal(run('petState.v.through'),1);
@@ -43,7 +43,7 @@ const keys=[...read('prototype/pets.js').matchAll(/t\('(pet\w+|pet_\w+|pets\w*)'
 for(const lang of ['zh-CN','en']){
  const ui=JSON.parse(read('prototype/i18n/'+lang+'.json')).ui;
  for(const key of keys)assert(ui[key],'translation '+key+' '+lang);
- for(const id of ['black','ragdoll','orange_tabby','calico','tuxedo','siamese','dafeiyu'])assert(ui['petName_'+id]);
+ for(const id of ['black','ragdoll','orange_tabby','calico','tuxedo','siamese','shush','dafeiyu'])assert(ui['petName_'+id]);
 }
 const bridge=read('third_party/KuroCat/src-tauri/src/deskland.rs');
 assert(bridge.includes('WaitForSingleObject')&&bridge.includes('frontend_ready'));

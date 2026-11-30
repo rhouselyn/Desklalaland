@@ -415,7 +415,7 @@ pub fn builtin_cats() -> Vec<CatSkinConfig> {
         },
         CatSkinConfig {
             id: "shush".into(),
-            name: "嘘！键盘手".into(),
+            name: "梁圣大胸肌".into(),
             builtin: true,
             fur_color: "#ffa971".into(),
             eye_color_top: "#17151b".into(),

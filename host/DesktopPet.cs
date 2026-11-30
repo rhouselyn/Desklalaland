@@ -14,7 +14,7 @@ sealed class DesktopPet : IDisposable
     Process process;bool ready,disposed,awaiting;int total,kpm,revision;object cats;
     string error="";
     public event Action Changed,OpenRequested,PreferencesChanged;
-    public static Dictionary<string,object> Defaults(){return Json.Obj("engine",47,"enabled",1,"breed","ragdoll","scale",53,"badges",1,"through",1,"topmost",1,"x",-99999,"y",-99999,"layout","65","orientation","cat","sound",0,"privacy",1,"mcp",0,"paused",0);}
+    public static Dictionary<string,object> Defaults(){return Json.Obj("engine",47,"enabled",1,"breed","shush","scale",53,"badges",1,"through",1,"topmost",1,"x",-99999,"y",-99999,"layout","65","orientation","cat","sound",0,"privacy",1,"mcp",0,"paused",0);}
     public static bool Valid(string key,object value){
         if(key=="breed")return value is string&&((string)value).Length>0&&((string)value).Length<=64&&System.Text.RegularExpressions.Regex.IsMatch((string)value,"^[a-zA-Z0-9_-]+$");
         if(key=="layout")return Equals(value,"65")||Equals(value,"108");

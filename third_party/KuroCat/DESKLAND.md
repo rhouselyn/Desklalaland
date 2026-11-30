@@ -5,7 +5,7 @@ Version: 4.7.0, revision fa0f3504b434d366c41758dfedff03228fa9abae
 License: MIT (LICENSE); BigFish assets retain src/assets/dafeiyu/LICENSE-MIT.txt.
 
 The Rust global input hooks, password guard, hit testing, topmost guard, MCP,
-Canvas animation engine and all seven built-in characters are reused.
+Canvas animation engine and all eight built-in characters are reused.
 
 Integration changes:
 - src/main.ts hosts only the pet canvas. Deskland owns the settings UI.

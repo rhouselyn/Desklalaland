@@ -38,7 +38,7 @@ fn command(app:&AppHandle,m:Value)->Result<(),String>{
         },
         "deleteSkin"=>{
             let id=m["id"].as_str().ok_or("Missing skin id")?;
-            cats::delete_custom_cat(id)?;if !cat_exists(&load_settings().cat_breed){apply_breed_and_save(app,"black");}
+            cats::delete_custom_cat(id)?;if !cat_exists(&load_settings().cat_breed){apply_breed_and_save(app,"shush");}
             reload_and_emit_all(app);snapshot(app);
         },
         "exit"=>{shutdown_pet_windows();app.exit(0);},

@@ -4,7 +4,7 @@
 
 草原人家是随 Windows 桌面图标变化的动态壁纸。边牧带羊群出门，村民在院子里忙活，天黑后有人点起火炬。点一下草地能召来鸟群或流星，拖一个空框还能招来飞碟。独立桌宠会跟着你的键鼠动作，切换壁纸后也能继续陪你。
 
-[光色对比](#从黎明到深夜) · [鼠标怎么玩](#鼠标怎么玩) · [草原人家](#草原人家) · [演示视频](#演示视频) · [桌宠 · 嘘！键盘手](#桌宠) · [下载与运行](#下载与运行) · [English](#english)
+[光色对比](#从黎明到深夜) · [鼠标怎么玩](#鼠标怎么玩) · [草原人家](#草原人家) · [演示视频](#演示视频) · [桌宠 · 梁圣大胸肌](#桌宠) · [下载与运行](#下载与运行) · [English](#english)
 
 ![草原人家和布偶猫桌宠。示例桌面图标沿左侧和右上角排列，云影落在草地上，羊群、农舍和居民分布在村中。](docs/images/pastoral-desktop-day.webp)
 
@@ -78,15 +78,15 @@
 
 ## 桌宠
 
-### 嘘！键盘手
+### 梁圣大胸肌
 
-在「设置 → 桌宠」选中 **嘘！键盘手**，试试同时按住 **A** 和 **P**。他的眼珠跟着光标移动，食指一直抵在唇边，两侧胸肌各自伸向对应键帽。松开 A，负责 A 的一侧先弹回；只要 P 还按着，另一侧就继续压键。切换键盘布局或朝向，落点也会跟着变。
+**新安装默认就是梁圣大胸肌。** 他的眼珠跟着光标移动，食指一直抵在唇边，双手保持不动。打字时，两侧壮硕胸肌像软弹簧一样 Q 弹地伸向真实键位，用乳头压下键帽再颤弹回位。试试同时按住 **A** 和 **P**，松开 A 后，负责 A 的胸肌会先弹回；只要 P 还按着，另一侧就继续压键。切换键盘布局或朝向，落点也会跟着变。
 
-![嘘！键盘手实机对照。左图为待机姿势，右图为同时按住 A 和 P，两侧胸肌各压一键。](docs/images/hush-typist.webp)
+![梁圣大胸肌实机对照。左图为待机姿势，右图为同时按住 A 和 P，两侧 Q 弹胸肌各压一键。](docs/images/hush-typist.webp)
 
 ### 其他桌宠
 
-**布偶猫是默认伙伴。** 「桌宠」页可以换成经典黑猫、大橘猫、三花猫、奶牛猫、暹罗猫，或大肥鱼 · 鲸鱼娘。桌宠可以独立置顶，跟随键盘按键和鼠标动作，空闲时会打瞌睡。摸摸猫咪的头或背，它会闭眼，快速晃动鼠标还能让它进入捕猎模式。
+「桌宠」页也可以换成经典黑猫、布偶猫、大橘猫、三花猫、奶牛猫、暹罗猫，或大肥鱼 · 鲸鱼娘。这些桌宠可以独立置顶，跟随键盘按键和鼠标动作，空闲时会打瞌睡。摸摸猫咪的头或背，它会闭眼，快速晃动鼠标还能让它进入捕猎模式。
 
 ![七款桌宠角色预览。从左到右为经典黑猫、布偶猫、大橘猫、三花猫、奶牛猫、暹罗猫和大肥鱼。](docs/images/desktop-pets.webp)
 
@@ -183,11 +183,11 @@ The default uses a **17:29** fixed clock, a city-level Shenzhen reference locati
 
 ### Desktop pet
 
-**Hush Typist** keeps one finger to his lips and follows your cursor with his eyes. Select him in **Settings → Pets**, then hold **A** and **P** together. Each pec stretches to a different keycap. Release A while holding P to see one side spring back independently. Both keyboard layouts and orientations use the actual key positions.
+**Liang Sheng Big Pecs is the default companion on new installs.** His eyes follow the cursor while his finger stays against his lips and both hands remain still. When you type, his oversized pecs squash, stretch and bounce toward the real key positions, pressing the keycaps with their nipples before springing back. Hold **A** and **P** together, then release A to watch one pec rebound while the other keeps P held. Both keyboard layouts and orientations use their actual key positions.
 
-![Hush Typist at rest on the left and holding A and P on the right, captured in the Windows pet window](docs/images/hush-typist.webp)
+![Liang Sheng Big Pecs at rest on the left and holding A and P with two springy pecs on the right](docs/images/hush-typist.webp)
 
-Other companions include **Black Cat, Ragdoll, Orange Tabby, Calico, Tuxedo, Siamese and BigFish**. The pet reacts to typing and mouse movement, dozes when idle, closes its eyes when petted and enters hunting mode when you shake the mouse quickly. The default is a silent, click-through Ragdoll at 53% size.
+Other companions include **Black Cat, Ragdoll, Orange Tabby, Calico, Tuxedo, Siamese and BigFish**. They react to typing and mouse movement, doze when idle, close their eyes when petted and enter hunting mode when you shake the mouse quickly. Liang Sheng Big Pecs starts silent, click-through and at 53% size.
 
 ![Seven built-in pet characters rendered by the Deskland pet previews](docs/images/desktop-pets.webp)
 

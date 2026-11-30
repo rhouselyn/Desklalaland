@@ -12,7 +12,7 @@ static class Log { public static string DataDir=System.IO.Path.GetTempPath();pub
 class PetSettingsTests {
     static void Check(bool v,string message){if(!v)throw new Exception(message);}
     [STAThread] static void Main(){
-        var d=DesktopPet.Defaults();Check(Equals(d["breed"],"ragdoll")&&Equals(d["scale"],53)&&Equals(d["enabled"],1)&&Equals(d["through"],1)&&Equals(d["sound"],0)&&Equals(d["mcp"],0)&&Equals(d["privacy"],1),"safe defaults");
+        var d=DesktopPet.Defaults();Check(Equals(d["breed"],"shush")&&Equals(d["scale"],53)&&Equals(d["enabled"],1)&&Equals(d["through"],1)&&Equals(d["sound"],0)&&Equals(d["mcp"],0)&&Equals(d["privacy"],1),"safe defaults");
         foreach(int size in new[]{20,100,150})Check(DesktopPet.Valid("scale",size),"new size range");
         foreach(object size in new object[]{19,151,"100",Double.NaN})Check(!DesktopPet.Valid("scale",size),"reject invalid size");
         Check(!DesktopPet.Valid("breed","../bad")&&!DesktopPet.Valid("layout","104")&&!DesktopPet.Valid("through",true),"validate pipe boundary");
