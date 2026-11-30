@@ -21,6 +21,12 @@ class PetSettingsTests {
         Check(!migrated.ContainsKey("coat")&&!migrated.ContainsKey("eyes")&&Equals(old["scale"],200),"legacy source remains intact");
         Check(Json.Stringify(DesktopPet.Migrate(migrated))==Json.Stringify(migrated),"migration is idempotent");
         using(var pet=new DesktopPet()){
+            var nativeSettings=typeof(DesktopPet).GetMethod("NativeSettings",BindingFlags.Instance|BindingFlags.NonPublic);
+            var monitor=System.Windows.Forms.Screen.PrimaryScreen.Bounds;
+            Settings.Pet["x"]=monitor.Left+40;
+            Settings.Pet["y"]=monitor.Top-80;
+            var restored=(Dictionary<string,object>)nativeSettings.Invoke(pet,null);
+            Check(Equals(restored["y"],monitor.Top-80),"restore a pet dragged to the top edge");
             var receive=typeof(DesktopPet).GetMethod("Receive",BindingFlags.Instance|BindingFlags.NonPublic);
             receive.Invoke(pet,new object[]{Json.Stringify(Json.Obj("t","engine","v",Json.Obj("catBreed","dafeiyu","scale",.65,"alwaysOnTop",true,"clickThroughLocked",false,"soundEnabled",true,"privacyPasswordGuard",true,"mcpEnabled",false,"keyboardLayout","108","keyboardOrientation","viewer","x",123,"y",456),"cats",new object[0]))});
             Check(Equals(Settings.Pet["breed"],"dafeiyu")&&Equals(Settings.Pet["scale"],65)&&Equals(Settings.Pet["layout"],"108"),"engine preferences flow back to host");

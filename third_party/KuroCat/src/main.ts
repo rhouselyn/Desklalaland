@@ -45,6 +45,7 @@ async function start(){
 }
 canvas.addEventListener('mousedown',async e=>{
   if(e.button!==0||(settings.clickThroughLocked&&!alt&&!e.altKey))return;
+  if(await invoke<boolean>('start_free_drag'))return;
   await invoke('set_dragging',{dragging:true});
   try{await getCurrentWindow().startDragging();}finally{await invoke('set_dragging',{dragging:false});await invoke('save_window_pos');}
 });

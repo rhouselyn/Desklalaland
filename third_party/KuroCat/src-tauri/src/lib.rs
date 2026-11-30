@@ -88,8 +88,8 @@ fn resize_window_anchored_bottom_right(
     if let (Some(pos), Some(sz)) = (old_pos, old_size) {
         let new_pw = (new_w * sf).round() as i32;
         let new_ph = (new_h * sf).round() as i32;
-        let new_x = (pos.x + sz.width as i32 - new_pw).max(0);
-        let new_y = (pos.y + sz.height as i32 - new_ph).max(0);
+        let new_x = pos.x + sz.width as i32 - new_pw;
+        let new_y = pos.y + sz.height as i32 - new_ph;
         if new_x != pos.x || new_y != pos.y {
             let _ = win.set_position(PhysicalPosition::new(new_x, new_y));
         }
@@ -175,6 +175,8 @@ pub struct AppState {
     pub settings: Arc<Mutex<AppSettings>>,
     pub menu_open: Arc<AtomicBool>,
     pub dragging: Arc<AtomicBool>,
+    #[cfg(windows)]
+    drag_offset: Mutex<Option<(i32, i32)>>,
     pub mcp_enabled: Arc<AtomicBool>,
     pub update_banner_open: Arc<AtomicBool>,
     pub paused_guard: Arc<AtomicBool>,
@@ -277,6 +279,24 @@ fn set_menu_open(state: State<'_, AppState>, open: bool) {
 #[tauri::command]
 fn set_dragging(state: State<'_, AppState>, dragging: bool) {
     state.dragging.store(dragging, Ordering::Relaxed);
+}
+
+#[tauri::command]
+fn start_free_drag(app: AppHandle, state: State<'_, AppState>) -> bool {
+    #[cfg(windows)]
+    if !win_needs_win7_ulw() {
+        if let Some(win) = app.get_webview_window("main") {
+            if !state.paused_guard.load(Ordering::Relaxed) {
+                if let (Some((x, y)), Ok(pos)) = (get_cursor_pos(1.0), win.outer_position()) {
+                    *state.drag_offset.lock().unwrap() = Some((x - pos.x, y - pos.y));
+                    state.dragging.store(true, Ordering::Relaxed);
+                }
+            }
+        }
+        return true;
+    }
+    let _ = (app, state);
+    false
 }
 
 #[tauri::command]
@@ -951,12 +971,40 @@ fn start_hit_test_loop(
         loop {
             std::thread::sleep(Duration::from_millis(25));
 
-            if paused_guard.load(Ordering::Relaxed) {
-                continue;
-            }
             let Some(win) = app.get_webview_window("main") else {
                 continue;
             };
+            let paused = paused_guard.load(Ordering::Relaxed);
+            #[cfg(windows)]
+            if dragging.load(Ordering::Relaxed) {
+                use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON, VK_RBUTTON};
+                use windows_sys::Win32::UI::WindowsAndMessaging::{GetSystemMetrics, SM_SWAPBUTTON};
+                let state = app.state::<AppState>();
+                let mut offset = state.drag_offset.lock().unwrap();
+                if let Some((dx, dy)) = *offset {
+                    let button = if unsafe { GetSystemMetrics(SM_SWAPBUTTON) } != 0 {
+                        VK_RBUTTON
+                    } else {
+                        VK_LBUTTON
+                    };
+                    let held = unsafe { GetAsyncKeyState(button as i32) } < 0;
+                    if held && !paused {
+                        // Screen coordinates let the transparent margin move past the display edge.
+                        if let Some((x, y)) = get_cursor_pos(1.0) {
+                            let _ = win.set_position(PhysicalPosition::new(x - dx, y - dy));
+                        }
+                        continue;
+                    }
+                    *offset = None;
+                    dragging.store(false, Ordering::Relaxed);
+                    drop(offset);
+                    save_window_pos(app.clone(), state);
+                    deskland::snapshot(&app);
+                }
+            }
+            if paused {
+                continue;
+            }
             #[cfg(windows)]
             let is_win7_ulw = win_needs_win7_ulw();
             #[cfg(not(windows))]
@@ -1491,6 +1539,8 @@ pub fn run() {
             settings: settings_arc,
             menu_open,
             dragging,
+            #[cfg(windows)]
+            drag_offset: Mutex::new(None),
             mcp_enabled,
             update_banner_open,
             paused_guard,
@@ -1623,6 +1673,7 @@ pub fn run() {
             update_settings,
             set_menu_open,
             set_dragging,
+            start_free_drag,
             set_update_banner_open,
             is_win7_ulw_mode,
             win7_present_frame,

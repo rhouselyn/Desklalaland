@@ -47,11 +47,16 @@ sealed class DesktopPet : IDisposable
         object x=null,y=null;
         if(!Equals(Settings.Pet["x"],-99999)&&!Equals(Settings.Pet["y"],-99999)){
             int px=(int)Settings.Pet["x"],py=(int)Settings.Pet["y"];
-            var area=Screen.FromPoint(new Point(px,py)).WorkingArea;
             double dpi=GetDpiForSystem()/96.0,scale=(int)Settings.Pet["scale"]/100.0;
             int w=(int)Math.Ceiling(Math.Max(260,(Equals(Settings.Pet["layout"],"108")?540:420)*scale)*dpi);
             int h=(int)Math.Ceiling(Math.Max(410,(Equals(Settings.Pet["layout"],"108")?456:440)*scale)*dpi);
-            x=Math.Max(area.Left,Math.Min(px,area.Right-w));y=Math.Max(area.Top,Math.Min(py,area.Bottom-h));
+            // The sprite is anchored to the bottom of its transparent window.
+            int bottom = py + h;
+            int grabHeight = (int)Math.Ceiling(32 * dpi);
+            var monitor = Screen.FromRectangle(new Rectangle(px, bottom - grabHeight, w, grabHeight));
+            var area = monitor.WorkingArea;
+            x = Math.Max(area.Left, Math.Min(px, area.Right - w));
+            y = Math.Max(monitor.Bounds.Top + grabHeight - h, Math.Min(py, area.Bottom - h));
         }
         return Json.Obj("x",x,"y",y,
         "scale",(int)Settings.Pet["scale"]/100.0,"alwaysOnTop",Flag("topmost"),"clickThroughLocked",Flag("through"),"showKeyBubbles",Flag("badges"),"soundEnabled",Flag("sound"),"autostart",false,
