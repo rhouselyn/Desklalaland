@@ -35,6 +35,14 @@ sealed class DesktopPet : IDisposable
     void Notify(){if(Changed!=null)Changed();}
     void OnUi(Action action){if(disposed||dispatch.IsDisposed)return;try{dispatch.BeginInvoke(new Action(delegate{if(!disposed)action();}));}catch(InvalidOperationException){}}
     bool Flag(string key){return Equals(Settings.Pet[key],1);}
+    bool fullscreen;
+    bool ShouldPause { get { return fullscreen || Flag("paused"); } }
+    public void SetFullscreen(bool active)
+    {
+        if (fullscreen == active) return;
+        fullscreen = active;
+        if (ready && !Flag("paused")) Write(Json.Obj("t","pause","v",active));
+    }
     object NativeSettings(){
         object x=null,y=null;
         if(!Equals(Settings.Pet["x"],-99999)&&!Equals(Settings.Pet["y"],-99999)){
@@ -54,13 +62,20 @@ sealed class DesktopPet : IDisposable
             var exe=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"DesklandPet.exe");if(!File.Exists(exe)){error="missing";Notify();return;}
             try{
                 var child=new Process{StartInfo=new ProcessStartInfo(exe,"--deskland "+Process.GetCurrentProcess().Id.ToString(CultureInfo.InvariantCulture)){UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true,RedirectStandardOutput=true}};
+                child.StartInfo.StandardOutputEncoding=System.Text.Encoding.UTF8;
                 child.StartInfo.EnvironmentVariables["WEBVIEW2_USER_DATA_FOLDER"]=Path.Combine(Log.DataDir,"WebView2");
                 process=child;error="";ready=false;
                 child.OutputDataReceived+=delegate(object s,DataReceivedEventArgs e){if(e.Data!=null)OnUi(delegate{if(process==child)Receive(e.Data);});};
                 child.EnableRaisingEvents=true;child.Exited+=delegate{OnUi(delegate{if(process!=child)return;process=null;ready=false;child.Dispose();error="stopped";Notify();});};
                 child.Start();child.BeginOutputReadLine();
             }catch(Exception ex){if(process!=null){process.Dispose();process=null;}error="start";Log.Write("启动桌宠失败："+ex.Message);}
-        }else if(ready){awaiting=true;Write(Json.Obj("t","settings","v",NativeSettings(),"revision",++revision));Write(Json.Obj("t","pause","v",Flag("paused")));}
+        }else if(ready){
+            awaiting=true;
+            bool pause=ShouldPause;
+            if(pause)Write(Json.Obj("t","pause","v",true));
+            Write(Json.Obj("t","settings","v",NativeSettings(),"revision",++revision));
+            if(!pause)Write(Json.Obj("t","pause","v",false));
+        }
         Notify();
     }
     void Receive(string line){

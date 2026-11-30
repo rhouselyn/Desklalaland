@@ -21,7 +21,9 @@ fn command(app:&AppHandle,m:Value)->Result<(),String>{
         "settings"=>{
             let patch:AppSettings=serde_json::from_value(m["v"].clone()).map_err(|e|e.to_string())?;
             update_settings(app.clone(),app.state::<AppState>(),patch);
-            if let Some(win)=app.get_webview_window("main"){let _=win.show();}
+            if !app.state::<AppState>().paused_guard.load(Ordering::Relaxed) {
+                if let Some(win)=app.get_webview_window("main"){let _=win.show();}
+            }
             output(json!({"t":"applied","revision":m["revision"],"v":app.state::<AppState>().settings.lock().unwrap().clone(),"cats":all_cats()}));
         },
         "pause"=>{

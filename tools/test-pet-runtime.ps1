@@ -19,6 +19,8 @@ Add-Type -TypeDefinition @'
 using System.Diagnostics;
 using System.Collections.Concurrent;
 public static class PetProbeOutput {
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    public static extern bool IsWindowVisible(System.IntPtr window);
     static readonly ConcurrentQueue<string> lines=new ConcurrentQueue<string>();
     public static void Attach(Process child) {
         child.OutputDataReceived+=(s,e)=>{if(e.Data!=null)lines.Enqueue(e.Data);};
@@ -59,10 +61,17 @@ try {
     if($state.cats.Count -ne 9){throw 'Custom skin was not added'}
     Send-Pet @{t='deleteSkin';id='qa-cat'}
     do{$state=Read-Pet 'engine'}while($state.cats.Count -ne 8)
+    $child.Refresh()
+    $petWindow = $child.MainWindowHandle
+    if(-not [PetProbeOutput]::IsWindowVisible($petWindow)){throw 'Pet must be visible before pausing'}
     Send-Pet @{t='pause';v=$true}
     do{$state=Read-Pet 'engine'}while(-not $state.paused)
+    Send-Pet @{t='settings';v=$settings;revision=3}
+    $applied=Read-Pet 'applied'
+    if($applied.revision -ne 3 -or [PetProbeOutput]::IsWindowVisible($petWindow)){throw 'Settings must keep the paused pet hidden'}
     Send-Pet @{t='pause';v=$false}
     do{$state=Read-Pet 'engine'}while($state.paused)
+    if(-not [PetProbeOutput]::IsWindowVisible($petWindow)){throw 'Resuming must show the pet'}
     Send-Pet @{t='exit'}
     if(-not $child.WaitForExit(15000)){throw 'Pet did not exit with its host command'}
     if($child.ExitCode -ne 0){throw "Pet exit code $($child.ExitCode): $($stderr.Result)"}

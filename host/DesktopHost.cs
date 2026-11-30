@@ -376,6 +376,7 @@ class HostContext : ApplicationContext
         desktopPet.Changed+=delegate { if(settingsWin!=null)settingsWin.Post(desktopPet.Message()); };
         desktopPet.PreferencesChanged+=SaveSoon;
         desktopPet.OpenRequested+=delegate { openPetsOnHello=true;OpenSettings();if(settingsWin!=null)settingsWin.Post("{\"t\":\"openPets\"}"); };
+        desktopPet.SetFullscreen(Native.ForegroundIsFullscreen());
         desktopPet.Apply();
         I18n.Load(pageDir, Settings.Lang);
         exitEvent = new EventWaitHandle(false, EventResetMode.AutoReset, Program.ExitEventName);
@@ -944,6 +945,7 @@ class HostContext : ApplicationContext
         }
         if (dead != null) { try { dead.Dispose(); } catch { } dead = null; }
         if (exitEvent.WaitOne(0)) { Exit(); return; }
+        if (Equals(Settings.Pet["enabled"], 1)) desktopPet.SetFullscreen(Native.ForegroundIsFullscreen());
         if (reloadEvent.WaitOne(0) && form != null) form.Reload();
         if (menuEvent.WaitOne(0)) ShowMenu();
         if (settingsEvent.WaitOne(0)) OpenSettings();
@@ -1620,24 +1622,19 @@ class WallpaperForm : Form
         bool pause = manualPause;
         string pauseBy = "";
         IntPtr fg = Native.GetForegroundWindow();
-        int cloaked = 0;
         object setting;
         bool pauseWhenCovered = page != "pastoral.html"
             || !Settings.For("pastoral").TryGetValue("pauseWhenCovered", out setting)
             || !Equals(setting, 0);
-        if (!pause && pauseWhenCovered && fg != IntPtr.Zero && fg != Handle && Native.IsWindowVisible(fg)
-            && (Native.DwmGetWindowAttribute(fg, 14 /* DWMWA_CLOAKED */, out cloaked, 4) != 0 || cloaked == 0))
+        string windowClass;
+        if (!pause && pauseWhenCovered && fg != Handle && Native.TryGetForegroundClass(fg, out windowClass))
         {
-            var cls = new StringBuilder(64);
-            Native.GetClassName(fg, cls, 64);
-            string c = cls.ToString();
-            if (c != "Progman" && c != "WorkerW" && c != "Shell_TrayWnd" && c != "Shell_SecondaryTrayWnd")
+            Native.RECT wr;
+            if (Native.GetWindowRect(fg, out wr))
             {
-                Native.RECT wr;
-                Native.GetWindowRect(fg, out wr);
                 bool covers = wr.Left <= screen.Left && wr.Top <= screen.Top && wr.Right >= screen.Right && wr.Bottom >= screen.Bottom;
                 int cx = (wr.Left + wr.Right) / 2, cy = (wr.Top + wr.Bottom) / 2;
-                if (screen.Contains(cx, cy) && (covers || Native.IsZoomed(fg))) { pause = true; pauseBy = c; }
+                if (screen.Contains(cx, cy) && (covers || Native.IsZoomed(fg))) { pause = true; pauseBy = windowClass; }
             }
         }
         int p = pause ? 1 : 0;
@@ -1786,6 +1783,35 @@ class IconReader : IDisposable
 
 static class Native
 {
+    public static bool TryGetForegroundClass(IntPtr window, out string windowClass)
+    {
+        windowClass = "";
+        if (window == IntPtr.Zero || !IsWindowVisible(window)) return false;
+        int cloaked;
+        if (DwmGetWindowAttribute(window, 14 /* DWMWA_CLOAKED */, out cloaked, sizeof(int)) == 0 && cloaked != 0) return false;
+        var name = new StringBuilder(64);
+        if (GetClassName(window, name, name.Capacity) == 0) return false;
+        windowClass = name.ToString();
+        return windowClass != "Progman" && windowClass != "WorkerW"
+            && windowClass != "Shell_TrayWnd" && windowClass != "Shell_SecondaryTrayWnd";
+    }
+
+    public static bool ForegroundIsFullscreen()
+    {
+        IntPtr window = GetForegroundWindow();
+        string windowClass;
+        if (!TryGetForegroundClass(window, out windowClass)) return false;
+        RECT frame;
+        // The visible frame omits the invisible resize borders of maximized windows.
+        if (DwmGetWindowAttribute(window, 9 /* DWMWA_EXTENDED_FRAME_BOUNDS */, out frame, Marshal.SizeOf(typeof(RECT))) != 0
+            && !GetWindowRect(window, out frame)) return false;
+        var display = Screen.FromHandle(window);
+        if (IsZoomed(window) && (GetWindowLong(window, GWL_STYLE) & WS_CAPTION) == WS_CAPTION) return false;
+        var bounds = display.Bounds;
+        return frame.Left <= bounds.Left && frame.Top <= bounds.Top
+            && frame.Right >= bounds.Right && frame.Bottom >= bounds.Bottom;
+    }
+
     [StructLayout(LayoutKind.Sequential)] public struct RAWINPUTDEVICE
     { public ushort UsagePage, Usage; public uint Flags; public IntPtr Target; }
     [StructLayout(LayoutKind.Sequential)] public struct RAWMOUSEPACKET
@@ -1851,6 +1877,7 @@ static class Native
     [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
     [DllImport("user32.dll")] public static extern bool RedrawWindow(IntPtr h, IntPtr rect, IntPtr rgn, uint flags);
     [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr h, int attribute, out int value, int size);
+    [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr h, int attribute, out RECT value, int size);
     [DllImport("kernel32.dll")] public static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
     [DllImport("kernel32.dll")] public static extern bool CloseHandle(IntPtr h);
     [DllImport("kernel32.dll")] public static extern IntPtr VirtualAllocEx(IntPtr proc, IntPtr addr, IntPtr size, uint type, uint protect);
