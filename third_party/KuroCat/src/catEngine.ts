@@ -9,11 +9,12 @@ import {
 } from './keyboardLayout';
 import { catAudio } from './audio';
 import { resolveCustomSkin, type CatSkinConfig, type ResolvedSkin } from './catSkins';
+import { drawChest, drawShushArm, drawShushBody, type ChestStrike } from './shushRenderer';
 import { DaFeiYuRenderer, type DaFeiYuLayout } from './dafeiyuRenderer';
 
 export const LOGICAL_W = 420;
 export const LOGICAL_H = 440;
-export type CatBreed = 'black' | 'ragdoll' | 'dafeiyu';
+export type CatBreed = 'black' | 'ragdoll' | 'dafeiyu' | 'shush';
 export type KeyboardOrientation = 'cat' | 'viewer';
 
 interface Vec2 {
@@ -101,6 +102,7 @@ export class KuroCatEngine {
   public keyboardOrientation: KeyboardOrientation = 'cat';
   private renderScale = 1.0;
   private embedded = false;
+  private chestStrikes: Record<'left'|'right', ChestStrike | null> = {left:null, right:null};
   private fishRenderer: DaFeiYuRenderer | null = null;
   private get dafeiyu(): DaFeiYuRenderer {
     return this.fishRenderer ??= new DaFeiYuRenderer();
@@ -114,6 +116,7 @@ export class KuroCatEngine {
     this.privacyMode = active;
     this.fishRenderer?.onPrivacyModeChanged(active);
     if (active) {
+      this.chestStrikes = {left:null,right:null};
       this.bubbles.length = 0;
       for (const anim of this.keyAnims.values()) {
         anim.pressed = false;
@@ -169,8 +172,9 @@ export class KuroCatEngine {
   }
 
   public setCatAppearance(breedId: string, skin?: CatSkinConfig | null): void {
-    if (breedId === 'dafeiyu') {
-      this.catBreed = 'dafeiyu';
+    if (breedId !== this.catBreed) this.chestStrikes = {left:null,right:null};
+    if (breedId === 'dafeiyu' || breedId === 'shush') {
+      this.catBreed = breedId;
       this.customSkin = null;
     } else if ((breedId === 'black' || breedId === 'ragdoll') && (!skin || skin.builtin)) {
       this.catBreed = breedId;
@@ -189,6 +193,7 @@ export class KuroCatEngine {
     const nextLayout: KeyboardLayoutId = layout === '108' ? '108' : '65';
     const nextOrientation: KeyboardOrientation = orientation === 'viewer' ? 'viewer' : 'cat';
     const layoutChanged = this.keyboardLayout !== nextLayout;
+    if (layoutChanged || this.keyboardOrientation !== nextOrientation) this.chestStrikes = {left:null,right:null};
     this.keyboardLayout = nextLayout;
     this.keyboardOrientation = nextOrientation;
 
@@ -505,7 +510,7 @@ export class KuroCatEngine {
     let targetPoint = this.getKeyWorldCenter(spec);
     let chosen: PawState;
 
-    const activelyMousing = this.mouseLeftDown || this.mouseRightDown || now - this.lastMouseMoveAt < 320;
+    const activelyMousing = this.catBreed !== 'shush' && (this.mouseLeftDown || this.mouseRightDown || now - this.lastMouseMoveAt < 320);
     const splitCol =
       this.keyboardLayout === '108'
         ? isCatFacing
@@ -535,6 +540,15 @@ export class KuroCatEngine {
       chosen = this.leftPaw;
     } else {
       chosen = this.rightPaw;
+    }
+
+    if (this.catBreed === 'shush') {
+      this.chestStrikes[chosen.side] = {...targetPoint, vk, at:now, released:Infinity};
+      if (this.showKeyBubbles) {
+        const label = formatBubbleForVk(vk, spec);
+        if (label) this.spawnBubble(label, spec.id === 'space', targetPoint.x, now);
+      }
+      return;
     }
 
     const sideSign = chosen.side === 'left' ? -1 : 1;
@@ -582,6 +596,9 @@ export class KuroCatEngine {
   }
 
   public onKeyUp(vk: number): void {
+    for (const strike of Object.values(this.chestStrikes)) {
+      if (strike?.vk === vk) strike.released = Math.min(strike.released, performance.now());
+    }
     this.fishRenderer?.onKeyUp(vk);
     if (this.privacyMode) return;
     const spec = resolveKeyByVk(vk, this.keyboardLayout);
@@ -591,6 +608,7 @@ export class KuroCatEngine {
   }
 
   public onGlobalMouseMove(nx: number, ny: number): void {
+    if (this.catBreed === 'shush') return;
     const now = performance.now();
     this.lastMouseNX = nx;
     this.mouseTargetOffsetX = (nx - 0.5) * (this.catBreed === 'dafeiyu' ? 14 : 28);
@@ -657,6 +675,7 @@ export class KuroCatEngine {
   }
 
   public onMouseDown(button: string): void {
+    if (this.catBreed === 'shush') return;
     const now = performance.now();
     if (button === 'left') {
       this.mouseLeftDown = true;
@@ -680,12 +699,14 @@ export class KuroCatEngine {
   }
 
   public onMouseUp(button: string): void {
+    if (this.catBreed === 'shush') return;
     if (button === 'left') this.mouseLeftDown = false;
     else if (button === 'right') this.mouseRightDown = false;
     else if (button === 'middle') this.mouseMiddleDown = false;
   }
 
   public onMouseWheel(): void {
+    if (this.catBreed === 'shush') return;
     const now = performance.now();
     this.mouseScrollFlash = 1;
     this.lastMouseMoveAt = now;
@@ -1081,6 +1102,23 @@ export class KuroCatEngine {
       ctx.scale(uniformScale, uniformScale);
     }
 
+    if (this.catBreed === 'shush') {
+      const scale = 0.25;
+      const x = this.kbCenterX - 627 * scale;
+      const y = this.kbCenterY - this.kbHeight / 2 - 1110 * scale;
+      const dx = this.cursorRelX * this.logicalW - (x + 610 * scale);
+      const dy = this.cursorRelY * this.logicalH - (y + 545 * scale);
+      const radius = Math.max(65, Math.hypot(dx, dy));
+      drawShushBody(ctx, x, y, scale, dx / radius, dy / radius);
+      this.drawKeyboard(ctx);
+      const now = performance.now();
+      drawChest(ctx, 'right', x, y, scale, this.chestStrikes.right, now);
+      drawChest(ctx, 'left', x, y, scale, this.chestStrikes.left, now);
+      drawShushArm(ctx, x, y, scale);
+      if (this.showKeyBubbles && !this.privacyMode) this.drawKeyBubbles(ctx);
+      ctx.restore();
+      return;
+    }
     const breath = Math.sin(this.elapsed * 2.1) * 1.0;
     const purrShift = this.squintAmount > 0.4 ? Math.sin(this.elapsed * 22) * 0.45 * this.squintAmount : 0;
 

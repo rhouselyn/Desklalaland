@@ -35,7 +35,7 @@ function updatePetControls(){
   for(const el of document.querySelectorAll('[data-pet-breed]')){const chosen=el.dataset.petBreed===v.breed;el.classList.toggle('selected',chosen);el.setAttribute('aria-pressed',String(chosen));el.querySelector('small').textContent=t(chosen?'petChosen':'petChoose');}
   document.getElementById('petStatus').textContent=!host?t('petBrowser'):petState.error?t('petError'):v.enabled!==1?t('petOff'):v.paused===1?t('petPaused'):petState.running?t('petRunning'):t('petStarting');
   document.getElementById('petStats').textContent=t('petStats',{total:petState.total,kpm:petState.kpm});
-  for(const name of ['petDemo','petPosition','petEditSkin','petSaveSkin','petDeleteSkin']){const el=document.getElementById(name);if(el)el.disabled=!!host&&!petState.running||name==='petEditSkin'&&v.breed==='dafeiyu';}
+  for(const name of ['petDemo','petPosition','petEditSkin','petSaveSkin','petDeleteSkin']){const el=document.getElementById(name);if(el)el.disabled=!!host&&!petState.running||name==='petEditSkin'&&['dafeiyu','shush'].includes(v.breed);}
 }
 function receivePet(message){petState={...petState,...message,v:{...petDefaults,...message.v}};renderPetCards();updatePetControls();}
 function setPet(key,value){petState.v[key]=value;updatePetControls();send({t:'petSet',key,value});}

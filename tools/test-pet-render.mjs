@@ -27,7 +27,77 @@ const animation=await new Promise((resolve,reject)=>{
   }finally{ctx.clearRect=clear;await pause(false);}
  })()`,awaitPromise:true,returnByValue:true}}));
 });
+const motion = await new Promise((resolve, reject) => {
+ socket.onmessage = e => { const m = JSON.parse(e.data); if(m.id === 3) resolve(m.result); };
+ socket.onerror = reject;
+ socket.send(JSON.stringify({id:3,method:'Runtime.evaluate',params:{expression:`(async()=>{
+   const ctx = document.getElementById('pet-canvas').getContext('2d');
+   const ellipse = ctx.ellipse, text = ctx.fillText;
+   const tips = {}, legends = {}, pupils = [];
+   const emit = (event,payload)=>window.__TAURI_INTERNALS__.invoke('plugin:event|emit',{event,payload});
+   const wait = ms=>new Promise(resolve=>setTimeout(resolve,ms));
+   let previousTip;
+   ctx.ellipse = function(...args){
+     if(args[2]===19 && args[3]===23) pupils.push(args[0]);
+     if(args[2]===19 && args[3]===12){
+       const transform=ctx.getTransform();
+       const tip=transform.transformPoint(new DOMPoint(args[0],args[1]+args[3]));
+       if(previousTip && transform.e<previousTip.root){
+         tips.left=tip;tips.right=previousTip.tip;
+       }
+       previousTip={root:transform.e,tip};
+     }
+     return ellipse.apply(this,args);
+   };
+   ctx.fillText=function(label,x,y,...rest){
+     if(x===0 && y===0) legends[label]=ctx.getTransform().transformPoint(new DOMPoint());
+     return text.call(this,label,x,y,...rest);
+   };
+   try {
+     async function sampleGaze(relX) {
+       pupils.length=0;
+       for(let i=0;i<15;i++){
+         await emit('kuro-cursor',{relX,relY:0.5});await wait(16);
+       }
+       return pupils.slice();
+     }
+     const left=Math.min(...await sampleGaze(-1));
+     const right=Math.max(...await sampleGaze(2));
+     const settings=await window.__TAURI_INTERNALS__.invoke('get_settings');
+     const errors=[],returns=[];
+     const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+     for(const [layout,orientation] of [['108','viewer'],['65','cat']]){
+       await emit('kuro-settings',{...settings,catBreed:'shush',keyboardLayout:layout,keyboardOrientation:orientation});
+       await wait(150);
+       const resting={...tips};
+       const mirrored=orientation==='cat';
+       for(const key of ['A','Q','P']){
+         const side=(key==='P')!==mirrored?'right':'left';
+         const vk=key.charCodeAt(0);
+         await emit('kuro-input',{kind:'keyDown',vk,repeat:false});await wait(180);
+         errors.push(distance(tips[side],legends[key]));
+         await emit('kuro-input',{kind:'keyUp',vk});await wait(650);
+         returns.push(distance(tips[side],resting[side]));
+       }
+       const aSide=mirrored?'right':'left', pSide=mirrored?'left':'right';
+       for(const vk of [65,80]) await emit('kuro-input',{kind:'keyDown',vk,repeat:false});
+       await wait(170);
+       errors.push(distance(tips[aSide],legends.A),distance(tips[pSide],legends.P));
+       await emit('kuro-input',{kind:'keyUp',vk:65});await wait(650);
+       returns.push(distance(tips[aSide],resting[aSide]));
+       errors.push(distance(tips[pSide],legends.P));
+       await emit('kuro-input',{kind:'keyUp',vk:80});await wait(650);
+     }
+     await emit('kuro-settings',settings);
+     return {left,right,errors,returns};
+   } finally {ctx.ellipse=ellipse;ctx.fillText=text;}
+ })()`,awaitPromise:true,returnByValue:true}}));
+});
 socket.close();
+assert(!motion.exceptionDetails,JSON.stringify(motion.exceptionDetails));
+const pose=motion.result.value;
+assert(pose.right>pose.left+30 && pose.errors.every(d=>d<8) && pose.returns.every(d=>d<1),JSON.stringify(pose));
+console.log('PASS: pupils follow cursor; left/right chest contacts A/Q/P keycaps in both layouts and rebounds',pose);
 assert(!animation.exceptionDetails,JSON.stringify(animation.exceptionDetails));
 const frames=animation.result.value;
 console.log('Native animation sample:',JSON.stringify(frames));

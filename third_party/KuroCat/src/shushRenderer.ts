@@ -1,0 +1,152 @@
+import atlasUrl from './assets/shush.png';
+
+let atlas: HTMLImageElement | undefined;
+export function shushAtlas(): HTMLImageElement {
+  if (!atlas) {
+    atlas = new Image();
+    atlas.src = atlasUrl;
+  }
+  return atlas;
+}
+
+function eye(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, gazeX: number, gazeY: number) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-0.11);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(width, 0);
+  ctx.quadraticCurveTo(width - 6, 42, width - 18, 42);
+  ctx.lineTo(31, 42);
+  ctx.closePath();
+  ctx.strokeStyle = '#141114';
+  ctx.lineWidth = 9;
+  ctx.stroke();
+  ctx.clip();
+  ctx.fillStyle = '#fafaff';
+  ctx.fillRect(0, 0, width, 44);
+  const pupilX = width * 0.55 + gazeX * width * 0.28;
+  const pupilY = 17 + gazeY * 12;
+  ctx.fillStyle = '#100f12';
+  ctx.beginPath();
+  ctx.ellipse(pupilX, pupilY, 19, 23, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'white';
+  ctx.beginPath();
+  ctx.arc(pupilX - 7, pupilY - 9, 4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+export interface ChestStrike {
+  x: number;
+  y: number;
+  vk: number;
+  at: number;
+  released: number;
+}
+
+export function drawShushBody(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number, gazeX: number, gazeY: number) {
+  const image = shushAtlas();
+  if (!image.naturalWidth) return;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  // Expose the torso underneath when a muscle stretches away from its resting pose.
+  const ribShade = ctx.createLinearGradient(690, 970, 910, 1065);
+  ribShade.addColorStop(0, '#f6a775');
+  ribShade.addColorStop(0.72, '#e39668');
+  ribShade.addColorStop(1, '#c47e57');
+  ctx.fillStyle = ribShade;
+  ctx.beginPath();
+  ctx.moveTo(432, 1020);
+  ctx.lineTo(618, 914);
+  ctx.quadraticCurveTo(767, 889, 878, 943);
+  ctx.bezierCurveTo(927, 978, 911, 1079, 939, 1148);
+  ctx.lineTo(687, 1148);
+  ctx.lineTo(546, 1100);
+  ctx.lineTo(445, 1080);
+  ctx.fill();
+  ctx.drawImage(image, 0, 0, 627, 574, 0, 0, 1254, 1148);
+  eye(ctx, 366, 566, 183, gazeX, gazeY);
+  eye(ctx, 662, 527, 192, gazeX, gazeY);
+  ctx.restore();
+}
+
+// Draw both muscles from the same silhouette. The local +Y axis always points
+// from the upper chest to the contact point, so sideways reaches cannot shear
+// the contour or leave the underside lighting behind on the torso.
+export function drawChest(ctx: CanvasRenderingContext2D, side: 'left'|'right', x: number, y: number, scale: number, strike: ChestStrike | null, now: number) {
+  const left = side === 'left';
+  const rootX = left ? 527 : 749;
+  const rootY = 936;
+  let dx = left ? -10 : 10;
+  let dy = 159;
+  if (strike) {
+    const age = Math.max(0, now - strike.at);
+    const releaseAge = Math.max(0, now - Math.max(strike.at + 120, strike.released));
+    const amount = Math.min(1, age / 58) * Math.exp(-releaseAge / 99) * Math.cos(releaseAge / 45);
+    dx += ((strike.x - x) / scale - rootX - dx) * amount;
+    dy += ((strike.y - y) / scale - rootY - dy) * amount;
+  }
+  const length = Math.hypot(dx, dy);
+  const width = 138 * Math.min(1.12, Math.max(0.72, Math.sqrt(159 / length)));
+  ctx.save();
+  ctx.translate(x + rootX * scale, y + rootY * scale);
+  ctx.scale(scale, scale);
+  ctx.rotate(-Math.atan2(dx, dy));
+  ctx.beginPath();
+  ctx.moveTo(-width * .63, 0);
+  ctx.bezierCurveTo(-width * 1.23, length * .15, -width, length * .67, -width * .62, length - 43);
+  ctx.bezierCurveTo(-width * .36, length - 16, -24, length - 12, 0, length - 12);
+  ctx.bezierCurveTo(width * .43, length - 12, width, length * .70, width, length * .38);
+  ctx.bezierCurveTo(width, length * .10, width * .67, -18, width * .29, -19);
+  ctx.bezierCurveTo(0, -26, -width * .41, -22, -width * .63, 0);
+  ctx.closePath();
+  const volume = ctx.createLinearGradient(-width, 0, width * .9, length * .54);
+  volume.addColorStop(0, '#ffd0a0');
+  volume.addColorStop(.44, '#ffb683');
+  volume.addColorStop(1, '#ee9d6d');
+  ctx.fillStyle = volume;
+  ctx.fill();
+  ctx.save();
+  ctx.clip();
+  ctx.fillStyle = '#ffc998';
+  ctx.beginPath();
+  ctx.moveTo(-width * .78, length * .25);
+  ctx.quadraticCurveTo(-width * .65, 0, -width * .17, -6);
+  ctx.quadraticCurveTo(-width * .49, length * .08, -width * .78, length * .25);
+  ctx.fill();
+  ctx.fillStyle = '#d3855d';
+  ctx.beginPath();
+  ctx.moveTo(width * .79, length * .18);
+  ctx.bezierCurveTo(width * .93, length * .64, width * .29, length - 13, -width * .56, length - 47);
+  ctx.lineTo(-width, length + 12);
+  ctx.lineTo(width * 1.2, length + 12);
+  ctx.lineTo(width * 1.2, 0);
+  ctx.fill();
+  ctx.restore();
+  ctx.beginPath();
+  ctx.moveTo(-width * .97, length * .43);
+  ctx.bezierCurveTo(-width * .85, length * .83, -width * .32, length - 12, 0, length - 12);
+  ctx.bezierCurveTo(width * .48, length - 12, width * .99, length * .66, width, length * .38);
+  ctx.strokeStyle = '#271811';
+  ctx.lineWidth = 5;
+  ctx.stroke();
+  // The protruding tip ends exactly on the projected key, below the muscle rim.
+  ctx.fillStyle = '#a95740';
+  ctx.beginPath();
+  ctx.ellipse(0, length - 12, 19, 12, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(-3, length - 16, 9, 4, 0, 0, Math.PI * 2);
+  ctx.fillStyle = '#d78c72';
+  ctx.fill();
+  ctx.restore();
+}
+
+export function drawShushArm(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number) {
+  const image = shushAtlas();
+  if (!image.naturalWidth) return;
+  ctx.drawImage(image, 0, 576, 236, 172, x + 178 * scale, y + 844 * scale, 472 * scale, 344 * scale);
+}

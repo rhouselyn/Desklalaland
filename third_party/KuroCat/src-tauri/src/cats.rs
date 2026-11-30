@@ -24,7 +24,7 @@ fn default_opacity() -> f64 {
     0.85
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CatSkinConfig {
     pub id: String,
@@ -412,6 +412,14 @@ pub fn builtin_cats() -> Vec<CatSkinConfig> {
             accent_color: Some("#72c4ff".to_string()),
             accent_side_color: Some("#3a84c8".to_string()),
             spots: vec![],
+        },
+        CatSkinConfig {
+            id: "shush".into(),
+            name: "嘘！键盘手".into(),
+            builtin: true,
+            fur_color: "#ffa971".into(),
+            eye_color_top: "#17151b".into(),
+            ..Default::default()
         },
         CatSkinConfig {
             id: "dafeiyu".to_string(),

@@ -207,6 +207,7 @@ export const DEFAULT_BUILTIN_CATS: CatSkinConfig[] = [
     accentColor: '#7ac7ff',
     accentSideColor: '#4690d8',
   },
+  { id: 'shush', name: '嘘！键盘手', builtin: true, furColor: '#ffa971', eyeColorTop: '#17151b' },
   {
     id: 'dafeiyu',
     name: '大肥鱼',
