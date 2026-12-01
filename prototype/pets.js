@@ -6,9 +6,10 @@ const escapePet=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':
 function petCatalog(){return Array.isArray(petState.cats)&&petState.cats.length?petState.cats:window.DesklandPetPreview?.cats||[];}
 function petName(cat){const key='petName_'+cat.id.replace(/-/g,'_'),name=t(key);return name===key?cat.name:name;}
 function showDesklandSection(section){
-  desklandSection=section==='pets'?'pets':'themes';document.getElementById('themesView').hidden=desklandSection!=='themes';document.getElementById('petsView').hidden=desklandSection!=='pets';
-  for(const name of ['themes','pets']){const tab=document.getElementById(name+'Tab');tab.classList.toggle('active',name===desklandSection);tab.setAttribute('aria-pressed',String(name===desklandSection));}
-  if(desklandSection==='themes')layoutPreview();else renderPets();
+  desklandSection=['pets','trails'].includes(section)?section:'themes';
+  for(const name of ['themes','pets','trails']){document.getElementById(name+'View').hidden=name!==desklandSection;const tab=document.getElementById(name+'Tab');tab.classList.toggle('active',name===desklandSection);tab.setAttribute('aria-pressed',String(name===desklandSection));}
+  stopTrailPreview();
+  if(desklandSection==='themes')layoutPreview();else if(desklandSection==='pets')renderPets();else renderTrails();
 }
 function drawPetPreviews(){
   requestAnimationFrame(()=>{if(desklandSection!=='pets')return;const cats=petCatalog();for(const el of document.querySelectorAll('[data-pet-breed]'))window.DesklandPetPreview?.draw(el.querySelector('canvas'),el.dataset.petBreed,cats.find(c=>c.id===el.dataset.petBreed));});

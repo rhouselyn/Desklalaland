@@ -1,4 +1,4 @@
-# Deskland 开源体验版开发指南
+# desklalaland 开发指南
 
 - 用中文与项目负责人沟通。
 - 桌面效果检查结束后释放本次截图会话（Computer Use 可重置 node_repl 会话），清理截图留下的黄色捕获边框；保持用户要求运行的壁纸继续运行，不通过关闭系统安全提示来隐藏边框。
@@ -8,11 +8,12 @@
 - 保持 `themes.json`、主题参数默认值和中英文文案一致；锁定主题没有 `page` 和 `groups`，点击只打开购买说明，不能切换当前壁纸。
 - 修改主题后检查图标移动、预览、暂停和分享；所有画布按实际像素与小数显示尺寸绘制。
 - 壁纸常驻后台，以核显 30fps 为目标。静态绘图进入缓存，小物体使用局部图层，不在全屏着色器中逐个计算大量物体。
+- 鼠标尾影独立支持最高 60 次/秒；每个落点固定出生帧，新落点随移动时间推进素材。保持鼠标中心对齐与穿透，速度跟随只继承出生时的鼠标速度，随后独立滑行、受阻力减速淡出，不追赶光标，所有落点用单个局部透明图层合成。
 - `prototype/thumbs/` 是人工设计的缩略图，未经要求不要重新生成或覆盖。
 - 主程序：`powershell -ExecutionPolicy Bypass -File host\build.ps1`；产物 `host/bin/Deskland.exe`。
 - 浏览器预览：`node prototype\serve.mjs`，访问 `http://localhost:5178/settings.html`。
 - Windows 宿主：`host/DesktopHost.cs`；改主题 HTML/JS 不需要重新编译宿主，托盘“重新载入”即可。
-- 产品显示名为 `Deskland Preview`；程序读写 `%LOCALAPPDATA%\DesklandPreview`，安装到 `Programs\Deskland Preview`，启动项和运行实例标识也与开发版分开，不要改回共用身份。
+- 产品显示名为 `desklalaland`；新安装目录为 `Programs\desklalaland`。为兼容已有数据，继续读写 `%LOCALAPPDATA%\DesklandPreview`，保留 Preview 的启动项注册标识和实例隔离；不要与上游开发版共用身份。
 - 不提交 `host/bin/`、`host/lib/`、个人数据、凭证或本机路径。
 - 发布或修改商标相关内容前须获得项目负责人的明确指示。
 - 许可见 `LICENSE`，名称和图标的说明见 `TRADEMARKS.md`。

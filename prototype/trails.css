@@ -1,0 +1,18 @@
+.trails-layout{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:28px;padding:0 32px;min-height:0}
+.trails-collection{overflow:auto;padding:2px 8px 24px 0;min-height:0}
+.trail-stage{margin:20px 0;position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.trail-stage canvas{width:100%;height:220px;display:block;touch-action:none}
+.trail-stage p{position:absolute;left:18px;bottom:14px;pointer-events:none;color:var(--muted);font-size:12px}
+.trail-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:3px}
+.trail-option{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;padding:0;text-align:left;cursor:pointer}
+.trail-option.selected{border-color:var(--text);box-shadow:var(--selection-shadow)}
+.trail-option:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+.trail-art{display:block;background:repeating-conic-gradient(var(--panel-2) 0% 25%,var(--panel) 0% 50%) 50%/16px 16px}
+.trail-art canvas{width:100%;height:auto;aspect-ratio:192/160;display:block}
+.trail-option .pet-copy{padding:12px;display:block}.trail-option strong{font-size:14px;display:block}.trail-option small{display:block;margin-top:5px}
+.trail-import-options{margin-top:20px;border-top:1px solid var(--line);padding-top:16px;font-size:12px}
+.trail-import-options summary{cursor:pointer}.trail-import-options label{display:flex;justify-content:space-between;align-items:center;margin-top:13px;gap:12px}
+.trail-import-options input,.trail-import-options select{width:130px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px;font:inherit}
+.trail-import-options p,.trail-hint{font-size:12px;line-height:1.8;color:var(--muted);margin-top:12px}
+@media(max-width:1100px){.trails-layout{grid-template-columns:minmax(0,1fr) 330px;padding:0 24px;gap:20px}.trail-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:740px){.trails-layout{grid-template-columns:minmax(0,1fr);padding:0 16px}.trail-list{grid-template-columns:repeat(3,minmax(0,1fr))}}

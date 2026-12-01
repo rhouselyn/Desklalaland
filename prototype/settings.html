@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Deskland Preview</title>
+<title>desklalaland</title>
 <!--
   Deskland 设置窗口
   - 由桌面宿主（host/Deskland.exe）在 WebView2 里打开；单独用浏览器打开时使用模拟数据，方便调界面
@@ -273,19 +273,20 @@
   }
 </style>
 <link rel="stylesheet" href="pets.css">
+<link rel="stylesheet" href="trails.css">
 </head>
 <body>
 <header class="top">
   <div class="top-left">
-    <div class="brand">Deskland Preview</div>
-    <nav class="section-nav" aria-label="Deskland"><button id="themesTab" class="active" aria-pressed="true" data-i18n="themes">主题</button><button id="petsTab" aria-pressed="false" data-i18n="pets">桌宠</button></nav>
+    <div class="brand">desklalaland</div>
+    <nav class="section-nav" aria-label="desklalaland"><button id="themesTab" class="active" aria-pressed="true" data-i18n="themes">主题</button><button id="petsTab" aria-pressed="false" data-i18n="pets">桌宠</button><button id="trailsTab" aria-pressed="false" data-i18n="trails">鼠标尾影</button></nav>
   </div>
   <div class="top-right">
     <label class="lang-row">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M1.8 8h12.4M8 1.8c1.8 1.7 2.7 3.8 2.7 6.2S9.8 12.5 8 14.2C6.2 12.5 5.3 10.4 5.3 8S6.2 3.5 8 1.8z"/></svg>
       <select id="lang" data-i18n-title="language" aria-label="Language"></select>
     </label>
-    <label class="switch-row" data-i18n-title="autostartTitle" title="开机后自动运行 Deskland">
+    <label class="switch-row" data-i18n-title="autostartTitle" title="开机后自动运行 desklalaland">
       <span data-i18n="autostart">开机自动启动</span><input type="checkbox" id="autostart"><i class="switch"></i>
     </label>
   </div>
@@ -330,17 +331,36 @@
   <section class="pets-collection">
     <div class="collection-head"><h1 data-i18n="petsTitle">让陪伴浮在桌面上。</h1><p data-i18n="petsSubtitle">独立置顶的桌宠，切换壁纸也一直在。</p></div>
     <div class="pet-list" id="petList"></div>
-    <div class="pet-about"><p data-i18n="petHow">拖动猫咪调整位置，轻抚头背会闭眼。快速晃动鼠标进入捕猎模式，闲置时会打瞌睡。</p><p data-i18n="petHotkey">完全穿透时，按住 Alt 可临时拖动和右键。右键桌宠打开 Deskland 设置。</p><p data-i18n="petPrivacy">密码保护默认开启，MCP 皮肤扩展默认关闭。开机启动使用 Deskland 开关。</p><p class="pet-credit">KuroCat 4.7 · qianyiai · MIT</p></div>
+    <div class="pet-about"><p data-i18n="petHow">拖动猫咪调整位置，轻抚头背会闭眼。快速晃动鼠标进入捕猎模式，闲置时会打瞌睡。</p><p data-i18n="petHotkey">完全穿透时，按住 Alt 可临时拖动和右键。右键桌宠打开 desklalaland 设置。</p><p data-i18n="petPrivacy">密码保护默认开启，MCP 皮肤扩展默认关闭。开机启动使用 desklalaland 开关。</p><p class="pet-credit">KuroCat 4.7 · qianyiai · MIT</p></div>
   </section>
   <aside class="side pet-side"><div class="pet-heading"><h2 data-i18n="petSettings">桌宠设置</h2><label class="switch-row"><span data-i18n="petEnabled">显示桌宠</span><input id="petEnabled" type="checkbox" role="switch"><i class="switch"></i></label></div><p id="petStatus" class="hint" role="status"></p><div id="petControls" class="controls"></div><div class="pet-stats" id="petStats"></div><div class="pet-actions"><button class="ghost-btn" id="petDemo" data-i18n="petDemo">演示打字</button><button class="ghost-btn" id="petPosition" data-i18n="petPosition">重置位置</button><button class="ghost-btn" id="petReset" data-i18n="petReset">恢复默认</button></div></aside>
 </main>
 
+<main class="trails-layout" id="trailsView" hidden>
+  <section class="trails-collection">
+    <div class="collection-head"><h1 data-i18n="trailsTitle">让鼠标走过的地方，留一点趣味。</h1><p data-i18n="trailsSubtitle">移动时出现，停下后淡出。图片、GIF 和视频都能变成尾影。</p></div>
+    <div class="trail-stage"><canvas id="trailPreview" aria-label="鼠标尾影预览" data-i18n-aria="trailPreview"></canvas><p data-i18n="trailPreviewHint">在这里移动鼠标，试试尾影</p></div>
+    <div class="trail-list" id="trailList"></div>
+    <div class="pet-actions" style="margin-top:20px"><button class="ghost-btn" id="trailImport" data-i18n="trailImport">导入图片 / GIF / 视频</button><button class="ghost-btn" id="trailDelete" data-i18n="trailDelete" disabled>删除所选素材</button></div>
+    <input id="trailFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime" hidden>
+    <details class="trail-import-options"><summary data-i18n="trailImportOptions">导入选项</summary>
+      <label><span data-i18n="trailBackground">背景处理</span><select id="trailBackground"><option value="auto" data-i18n="trailBgAuto">自动去纯色背景</option><option value="keep" data-i18n="trailBgKeep">保留原始透明度</option><option value="white" data-i18n="trailBgWhite">去白色背景</option><option value="black" data-i18n="trailBgBlack">去黑色背景</option></select></label>
+      <label><span data-i18n="trailTolerance">去背景容差</span><input id="trailTolerance" type="number" min="1" max="150" value="42"></label>
+      <label><span data-i18n="trailStart">开始时间（秒）</span><input id="trailStart" type="number" min="0" step="0.1" value="0"></label>
+      <label><span data-i18n="trailDuration">截取时长（秒）</span><input id="trailDuration" type="number" min="0.1" max="6" step="0.1" value="3"></label>
+      <label><span data-i18n="trailFps">素材采样帧率</span><input id="trailFps" type="number" min="1" max="30" value="15"></label>
+      <p data-i18n="trailImportHint">本地转换，不上传文件。单个文件最多 40 MB，截取最多 6 秒 / 90 帧，最长边 192 像素。自动去背景适合纯色素材，复杂背景请先准备透明素材。</p>
+    </details>
+    <p class="trail-hint" data-i18n="trailNativeHint">桌面尾影始终鼠标穿透；全屏应用和托盘暂停时会暂时隐藏。</p>
+  </section>
+  <aside class="side pet-side"><div class="pet-heading"><h2 data-i18n="trailSettings">尾影设置</h2><label class="switch-row"><span data-i18n="trailEnabled">显示尾影</span><input id="trailEnabled" type="checkbox" role="switch"><i class="switch"></i></label></div><p id="trailStatus" class="hint" role="status"></p><div id="trailControls" class="controls"></div><div class="pet-actions"><button id="trailReset" class="ghost-btn" data-i18n="petReset">恢复默认</button></div></aside>
+</main>
 <div class="modal" id="purchaseModal" hidden role="dialog" aria-modal="true" aria-labelledby="purchaseTitle">
   <div class="box purchase-box">
     <div class="purchase-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
     <h3 id="purchaseTitle" data-i18n="purchaseTitle">购买壁纸版</h3>
     <p class="sub" id="purchaseTheme"></p>
-    <p class="sub" data-i18n="purchaseMessage">体验版可永久使用沙滩和草地。壁纸版可解锁更多主题，并在同一个 Deskland 中使用。</p>
+    <p class="sub" data-i18n="purchaseMessage">体验版可永久使用沙滩和草地。壁纸版可解锁更多主题，并在同一个 desklalaland 中使用。</p>
     <div class="actions">
       <button class="ghost-btn" id="purchaseLater" data-i18n="purchaseLater">继续体验</button>
       <button class="ghost-btn primary" id="purchaseWebsite" data-i18n="purchaseWebsite">前往官网</button>
@@ -358,7 +378,7 @@
     <div class="actions">
       <button class="ghost-btn" id="shareReveal" data-i18n="openFolder">打开所在文件夹</button>
       <button class="ghost-btn" id="shareOpen">打开图片</button>
-      <a class="ghost-btn" id="shareDownload" hidden download="Deskland.png">保存图片</a>
+      <a class="ghost-btn" id="shareDownload" hidden download="desklalaland.png">保存图片</a>
       <button class="ghost-btn primary" id="shareClose" data-i18n="ok">好的</button>
     </div>
   </div>
@@ -370,12 +390,12 @@
     <h3 id="helpTitle" data-i18n="helpTitle">使用帮助</h3>
     <p class="sub" data-i18n="helpSubtitle">常见使用问题和解决方法</p>
     <section class="help-article">
-      <h4 data-i18n="helpWallpaperQ">Deskland 频繁闪烁或重启，怎么办？</h4>
-      <p data-i18n="helpWallpaperA">如果系统壁纸会定时自动切换，切换时可能让 Deskland 闪烁或反复重启。请把常规壁纸改成不会自动切换的固定背景。</p>
+      <h4 data-i18n="helpWallpaperQ">desklalaland 频繁闪烁或重启，怎么办？</h4>
+      <p data-i18n="helpWallpaperA">如果系统壁纸会定时自动切换，切换时可能让 desklalaland 闪烁或反复重启。请把常规壁纸改成不会自动切换的固定背景。</p>
       <ol>
         <li data-i18n="helpWallpaperStep1">打开 Windows 设置 → 个性化 → 背景。</li>
         <li data-i18n="helpWallpaperStep2">将“个性化设置背景”设为“图片”或“纯色”，不要选择“幻灯片放映”或“Windows 聚焦”。</li>
-        <li data-i18n="helpWallpaperStep3">改完后重新打开 Deskland。</li>
+        <li data-i18n="helpWallpaperStep3">改完后重新打开 desklalaland。</li>
       </ol>
     </section>
     <div class="actions"><button class="ghost-btn primary" id="helpDone" data-i18n="gotIt">知道了</button></div>
@@ -400,6 +420,8 @@
 <script src="pastoral-settings.js"></script>
 <script src="pets.js"></script>
 <script src="pet-preview.js"></script>
+<script src="trails-core.js"></script>
+<script src="trails.js"></script>
 <script>
 'use strict';
 const host = window.chrome && window.chrome.webview;
@@ -468,12 +490,14 @@ function applyStatic() {
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
   document.querySelectorAll('[data-i18n-alt]').forEach(el => { el.alt = t(el.dataset.i18nAlt); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
   $('lang').innerHTML = `<option value="auto" title="${t('langAutoWith', { name: LANGS[state.langSys] || '' })}">${t('langAuto')}</option>` +
     Object.entries(LANGS).map(([c, n]) => `<option value="${c}">${n}</option>`).join('');
   $('lang').value = state.langSetting in LANGS ? state.langSetting : 'auto';
   $('lang').setAttribute('aria-label', t('language'));
   renderPets();
+  renderTrails();
 }
 async function setLang(code) {
   if (!LANGS[code]) code = 'en';
@@ -777,7 +801,7 @@ function showShare(r) {
   if (!inHost) {
     $('shareDownload').href = r.full;
     $('shareDownload').textContent = t(video ? 'saveVideo' : 'saveImage');
-    $('shareDownload').download = 'Deskland.' + (video ? (r.ext || 'mp4') : 'png');
+    $('shareDownload').download = 'desklalaland.' + (video ? (r.ext || 'mp4') : 'png');
   }
   $('shareModal').hidden = false;
   $('shareClose').focus();
@@ -834,6 +858,7 @@ $('shareReveal').addEventListener('click', () => send({ t: 'revealShare' }));
 /* ---------- 和宿主通信 ---------- */
 function onHost(m) {
   if(m.t==='petState'){receivePet(m);return;}
+  if(m.t==='trailState'){receiveTrail(m);return;}
   if(m.t==='openPets'){showDesklandSection('pets');return;}
   if(m.t==='taskbarError'){
     (state.params.pastoral=state.params.pastoral||{}).transparentTaskbar=0;
@@ -905,7 +930,7 @@ fetch('themes.json').then(r => r.json()).then(reg => {
   if (host) {
     host.addEventListener('message', e => onHost(JSON.parse(e.data)));
     send({ t: 'hello' });
-  } else {try{const loc=JSON.parse(localStorage.getItem('deskland-pastoral-location'));if(loc)state.params.pastoral={location:loc};}catch{}mockHost();}
+  } else {try{const loc=JSON.parse(localStorage.getItem('deskland-pastoral-location'));if(loc)state.params.pastoral={location:loc};}catch{}mockHost();loadBrowserTrails();}
 });
 </script>
 </body>

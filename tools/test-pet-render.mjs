@@ -43,7 +43,7 @@ const motion = await new Promise((resolve, reject) => {
      if(args[2]===19 && args[3]===23){
        pupils.push(args[0]);
        const transform=ctx.getTransform();
-       if(pupils.length%2===1)eyeHeights.push({y:transform.f,scale:transform.d,chestCount});
+       if(pupils.length%2===1)eyeHeights.push({y:transform.f,scale:transform.d,chestCount,time:performance.now()});
      }
      if(args[2]===19 && args[3]===12){
        chestCount++;
@@ -112,7 +112,9 @@ const motion = await new Promise((resolve, reject) => {
      await hoverAt(.62,.39,180);
      const gazeStill=pupils.at(-1);
      const leaves=await hoverAt(.5,.81,850);
+     const peaks=nod.filter((p,i)=>i>0&&i<nod.length-1&&p.y>idle.at(-1).y+3&&p.y>nod[i-1].y&&p.y>=nod[i+1].y);
      return {left,right,errors,returns,nodStart:nod[0].y,nodLow:Math.max(...nod.map(p=>p.y)),nodEnd:nod.at(-1).y,
+       nodPeriods:peaks.slice(1).map((p,i)=>p.time-peaks[i].time),
        idle:idle.at(-1).y,leftHead:leaves.at(-1).y,constantScale:nod.every(p=>p.scale===idle.at(-1).scale),
        headInFront:nod.filter(p=>p.y>idle.at(-1).y+2).every(p=>p.chestCount===2),gazeCenter,gazeStill};
    } finally {ctx.ellipse=ellipse;ctx.fillText=text;ctx.clearRect=clear;}
@@ -122,7 +124,8 @@ socket.close();
 assert(!motion.exceptionDetails,JSON.stringify(motion.exceptionDetails));
 const pose=motion.result.value;
 assert(pose.right>pose.left+30 && pose.errors.every(d=>d<8) && pose.returns.every(d=>d<1),JSON.stringify(pose));
-assert(pose.nodLow>pose.nodStart+4 && pose.nodLow>pose.nodEnd+4 && pose.constantScale, 'hovering must dip and lift the head without scaling it');
+assert(pose.nodLow>pose.nodStart+4 && pose.constantScale, 'hovering must dip the head without scaling it: '+JSON.stringify(pose));
+assert(pose.nodPeriods.length>0&&pose.nodPeriods.every(t=>t>650&&t<1000),'hover nod cycle should be about 0.8 seconds: '+JSON.stringify(pose));
 assert(pose.headInFront, 'the nodding head must be drawn above both chest muscles');
 assert.equal(pose.gazeStill,pose.gazeCenter,'pupils must keep looking forward while hovering');
 assert(Math.abs(pose.leftHead-pose.idle)<.1, 'moving onto the keyboard must let the head settle');

@@ -205,7 +205,7 @@ static class AutoStartCheck
 
 static class Json
 {
-    static readonly JavaScriptSerializer S = new JavaScriptSerializer();
+    static readonly JavaScriptSerializer S = new JavaScriptSerializer { MaxJsonLength=20*1024*1024 };
     public static object Parse(string s) { return S.DeserializeObject(s); }
     public static string Stringify(object o) { return S.Serialize(o); }
     public static Dictionary<string, object> Obj(params object[] kv)
@@ -225,6 +225,7 @@ static class Settings
     public static string Lang = "auto";                // 界面语言："auto"（跟随系统）或 I18n.Supported 里的一种
     public static Dictionary<string, Dictionary<string, object>> Params = new Dictionary<string, Dictionary<string, object>>();
     public static Dictionary<string, object> Pet = DesktopPet.Defaults();
+    public static Dictionary<string, object> Trail = DesktopTrails.Defaults();
     public static Dictionary<string, object> PastoralDefaults = new Dictionary<string, object>();
 
     public static void Load()
@@ -237,6 +238,7 @@ static class Settings
             object v;
             if (root.TryGetValue("theme", out v) && v is string) Theme = (string)v;
             if (root.TryGetValue("lang", out v) && v is string) Lang = (string)v;
+            if (root.TryGetValue("trail", out v)) Trail=DesktopTrails.Restore(v as Dictionary<string,object>);
             bool hasPet = root.TryGetValue("pet", out v) && v is Dictionary<string, object>;
             if(hasPet){
                 var oldPet=(Dictionary<string,object>)v;
@@ -272,7 +274,7 @@ static class Settings
         try
         {
             Directory.CreateDirectory(Log.DataDir);
-            File.WriteAllText(FilePath, Json.Stringify(Json.Obj("version", 1, "theme", Theme, "lang", Lang, "params", Params,"pet",Pet)), new UTF8Encoding(false));
+            File.WriteAllText(FilePath, Json.Stringify(Json.Obj("version", 1, "theme", Theme, "lang", Lang, "params", Params,"pet",Pet,"trail",Trail)), new UTF8Encoding(false));
         }
         catch (Exception ex) { Log.Write("保存设置失败：" + ex.Message); }
     }
@@ -355,6 +357,7 @@ class HostContext : ApplicationContext
     readonly HotkeyWindow hotkey = new HotkeyWindow();
     readonly DesktopTaskbar taskbar = new DesktopTaskbar();
     DesktopPet desktopPet;
+    DesktopTrails desktopTrails;
     readonly Queue<DateTime> restarts = new Queue<DateTime>();
     WallpaperForm form, dead;
     SettingsForm settingsWin;
@@ -372,6 +375,9 @@ class HostContext : ApplicationContext
         if (showSettings) autoStartSw = AutoStartCheck.Detect(IsAutoStart());
         Settings.PastoralDefaults = Themes.DefaultsFor(pageDir, "pastoral");
         Settings.Load();
+        desktopTrails=new DesktopTrails(pageDir);
+        desktopTrails.Changed+=delegate { if(settingsWin!=null)settingsWin.Post(desktopTrails.Message()); };
+        desktopTrails.Suspend(Native.ForegroundIsFullscreen());
         desktopPet=new DesktopPet();
         desktopPet.Changed+=delegate { if(settingsWin!=null)settingsWin.Post(desktopPet.Message()); };
         desktopPet.PreferencesChanged+=SaveSoon;
@@ -394,6 +400,7 @@ class HostContext : ApplicationContext
             manualPause = !manualPause;
             pauseItem.Checked = manualPause;
             if (form != null) form.SetManualPause(manualPause);
+            desktopTrails.Suspend(manualPause||Native.ForegroundIsFullscreen());
         });
         autoStartItem = new MenuItem(I18n.T("trayAutostart"), delegate { SetAutoStart(!autoStartItem.Checked); });
         autoStartItem.Checked = IsAutoStart();
@@ -417,7 +424,7 @@ class HostContext : ApplicationContext
 
         tray = new NotifyIcon();
         tray.Icon = AppIcon.Create();
-        tray.Text = "Deskland Preview";
+        tray.Text = "desklalaland";
         tray.ContextMenu = new ContextMenu(new[] {
             settingsItem,
             pauseItem,
@@ -535,8 +542,16 @@ class HostContext : ApplicationContext
                 if (updateVersion != null) PostUpdateState();
                 if (form != null && form.LastIcons != "") settingsWin.Post(form.LastIcons);
                 settingsWin.Post(desktopPet.Message());
+                settingsWin.Post(desktopTrails.Message());
                 if(openPetsOnHello){settingsWin.Post("{\"t\":\"openPets\"}");openPetsOnHello=false;}
                 break;
+            case "trailSet": {
+                object key,value;if(!m.TryGetValue("key",out key)||!m.TryGetValue("value",out value)||!(key is string)||!DesktopTrails.Valid((string)key,value))return;
+                Settings.Trail[(string)key]=value;desktopTrails.PreferenceChanged((string)key);SaveSoon();break;
+            }
+            case "trailImport": desktopTrails.Import(m);SaveSoon();break;
+            case "trailDelete": {object id;if(m.TryGetValue("id",out id)&&id is string)desktopTrails.Delete((string)id);SaveSoon();break;}
+            case "trailReset": Settings.Trail=DesktopTrails.Defaults();desktopTrails.Apply();SaveSoon();break;
             case "petSet": {
                 object key,value;
                 if(!m.TryGetValue("key",out key)||!m.TryGetValue("value",out value)||!(key is string)||!DesktopPet.Valid((string)key,value))return;
@@ -679,7 +694,7 @@ class HostContext : ApplicationContext
         {
             int comma = png.IndexOf(',');
             byte[] bytes = Convert.FromBase64String(comma >= 0 ? png.Substring(comma + 1) : png);
-            string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "Deskland Preview");
+            string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "desklalaland");
             Directory.CreateDirectory(dir);
             string path = Path.Combine(dir, "Deskland " + DateTime.Now.ToString("yyyy-MM-dd HHmmss") + ".png");
             File.WriteAllBytes(path, bytes);
@@ -719,7 +734,7 @@ class HostContext : ApplicationContext
         {
             int comma = video.IndexOf(',');
             byte[] bytes = Convert.FromBase64String(comma >= 0 ? video.Substring(comma + 1) : video);
-            string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "Deskland Preview");
+            string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "desklalaland");
             Directory.CreateDirectory(dir);
             string name = "Deskland " + DateTime.Now.ToString("yyyy-MM-dd HHmmss") + (mime == "video/webm" ? ".webm" : ".mp4");
             string path = Path.Combine(dir, name);
@@ -913,7 +928,7 @@ class HostContext : ApplicationContext
         if (restarts.Count > 5)
         {
             Log.Write("壁纸窗口 1 分钟内被销毁超过 5 次，停止重试");
-            MessageBox.Show(I18n.T("errRebuilt") + "\n\n" + I18n.T("errSeeLog", "path", Log.FilePath), "Deskland Preview");
+            MessageBox.Show(I18n.T("errRebuilt") + "\n\n" + I18n.T("errSeeLog", "path", Log.FilePath), "desklalaland");
             Exit();
             return;
         }
@@ -946,6 +961,7 @@ class HostContext : ApplicationContext
         if (dead != null) { try { dead.Dispose(); } catch { } dead = null; }
         if (exitEvent.WaitOne(0)) { Exit(); return; }
         if (Equals(Settings.Pet["enabled"], 1)) desktopPet.SetFullscreen(Native.ForegroundIsFullscreen());
+        desktopTrails.Suspend(manualPause||Native.ForegroundIsFullscreen());
         if (reloadEvent.WaitOne(0) && form != null) form.Reload();
         if (menuEvent.WaitOne(0)) ShowMenu();
         if (settingsEvent.WaitOne(0)) OpenSettings();
@@ -962,6 +978,7 @@ class HostContext : ApplicationContext
         if (settingsWin != null) { try { settingsWin.Close(); } catch { } }
         hotkey.Dispose();
         desktopPet.Dispose();
+        desktopTrails.Dispose();
         taskbar.Dispose();
         tray.Visible = false;
         if (form != null) form.Shutdown();
@@ -1035,8 +1052,8 @@ class SettingsForm : Form
     {
         this.pageDir = pageDir;
         this.host = host;
-        Text = "Deskland Preview";
-        AccessibleName = "Deskland Preview";
+        Text = "desklalaland";
+        AccessibleName = "desklalaland";
         ShowIcon = true;
         Icon = AppIcon.Create();
         StartPosition = FormStartPosition.CenterScreen;
@@ -1088,6 +1105,7 @@ class SettingsForm : Form
             if (IsDisposed) return;
             var core = web.CoreWebView2;
             core.SetVirtualHostNameToFolderMapping("app.local", pageDir, CoreWebView2HostResourceAccessKind.Allow);
+            core.SetVirtualHostNameToFolderMapping("trails.local", DesktopTrails.DataDir, CoreWebView2HostResourceAccessKind.Allow);
             core.Settings.AreDefaultContextMenusEnabled = false;
             core.Settings.IsStatusBarEnabled = false;
             core.Settings.IsZoomControlEnabled = false;
@@ -1103,7 +1121,7 @@ class SettingsForm : Form
         catch (Exception ex)
         {
             Log.Write("设置窗口启动失败：" + ex);
-            MessageBox.Show(I18n.T("errSettings", "msg", ex.Message), "Deskland Preview");
+            MessageBox.Show(I18n.T("errSettings", "msg", ex.Message), "desklalaland");
             Close();
         }
     }
@@ -1353,7 +1371,7 @@ class WallpaperForm : Form
     void Fail(string msg)
     {
         Log.Write(msg);
-        MessageBox.Show(msg + "\n\n" + I18n.T("errSeeLog", "path", Log.FilePath), "Deskland Preview");
+        MessageBox.Show(msg + "\n\n" + I18n.T("errSeeLog", "path", Log.FilePath), "desklalaland");
         Fatal = true;
         Shutdown();
     }
@@ -1902,7 +1920,7 @@ static class Native
     [DllImport("kernel32.dll")] public static extern bool ReadProcessMemory(IntPtr proc, IntPtr addr, out RECT buf, int size, out IntPtr read);
 }
 
-// Deskland Preview has its own data and instance identity; isolated profiles support installation QA.
+// desklalaland has its own data and instance identity; isolated profiles support installation QA.
 static class InstallProfile
 {
     public static readonly string Override = Environment.GetEnvironmentVariable("DESKLAND_PROFILE_DIR");

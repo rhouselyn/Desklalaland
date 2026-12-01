@@ -1,14 +1,14 @@
-# Deskland Preview
+# desklalaland
 
 **草原人家，一座会自己过日子的桌面村庄。桌宠，一只会跟着你敲键盘的小伙伴。**
 
 草原人家是随 Windows 桌面图标变化的动态壁纸。边牧带羊群出门，村民在院子里忙活，天黑后有人点起火炬。点一下草地能召来鸟群或流星，拖一个空框还能招来飞碟。独立桌宠会跟着你的键鼠动作，切换壁纸后也能继续陪你。
 
-[光色对比](#从黎明到深夜) · [鼠标怎么玩](#鼠标怎么玩) · [草原人家](#草原人家) · [演示视频](#演示视频) · [桌宠 · 梁圣大胸肌](#桌宠) · [下载与运行](#下载与运行) · [English](#english)
+[光色对比](#从黎明到深夜) · [鼠标怎么玩](#鼠标怎么玩) · [草原人家](#草原人家) · [演示视频](#演示视频) · [桌宠 · 梁圣大胸肌](#桌宠) · [鼠标尾影](#鼠标尾影) · [下载与运行](#下载与运行) · [English](#english)
 
-![草原人家和布偶猫桌宠。示例桌面图标沿左侧和右上角排列，云影落在草地上，羊群、农舍和居民分布在村中。](docs/images/pastoral-desktop-day.webp)
+![青绿上午的草原人家。村民、牛群、边牧与羊群、屋檐小鸟、鸽群、候鸟、飞碟与怪圈同框。示例图标沿左侧和右上角排列。](docs/images/pastoral-desktop-day.webp)
 
-*草原人家分享画面与布偶猫预览合图。示例图标和色块替代真实图标与文件名。*
+*青绿上午的生物集合：牛羊、家犬、鸽群、候鸟、村民与飞碟怪圈。直接使用壁纸渲染和分享功能，示例图标与色块替代真实文件名。*
 
 ## 从黎明到深夜
 
@@ -30,7 +30,7 @@
 | **按住左键拖一个空框，再松开** | 只有框内全是空地才会召来飞碟。连续框选可让多艘飞碟同屏，各自飞完。地面合适时会留下随机图样的怪圈。位置不合适或已有怪圈时，飞碟会悬停察看，再从屏幕边缘飞离。 |
 | **框住村庄元素，松手后再点一处空白** | 出现轮廓的元素会一起搬过去。可试试农舍、羊圈、草场、村民、牛羊、狗、火炬、云、飞鸟、蝴蝶或萤火虫。地面元素会尽量找附近可落脚的位置。村民会停下来张望，边牧会去找被移远的羊。框到壁纸元素和桌面图标时，Windows 接管普通图标框选。 |
 | **拖动桌面图标** | Windows 显示原生拖影。松手后图标光色恢复，图标云、云影、村庄布局和落脚点按新位置更新。 |
-| **拖动或右键桌宠** | 拖动调整位置，右键打开 Deskland 设置。开启鼠标穿透时，先按住 **Alt** 再拖动或右键。 |
+| **拖动或右键桌宠** | 拖动调整位置，右键打开 desklalaland 设置。开启鼠标穿透时，先按住 **Alt** 再拖动或右键。 |
 
 在「主题 → 草原人家 → 桌面互动」可关闭单击触发效果，框选搬移和空白框选召飞碟仍可用。
 
@@ -74,7 +74,9 @@
 
 入夜后，窗户和火炬亮起，18 只萤火虫在草地闪烁，极光缓慢改变草地、屋顶和云层的色彩。图标云默认透明，云影仍会跟随图标。可以调节云层不透明度、极光与流星光晕的宽度和亮度，也可以单独开关图标受光。
 
-![草原人家的夜间桌面。暖色窗户和火炬、极光和流星光晕出现在草地上，图标也随光照染色。](docs/images/pastoral-desktop-night.webp)
+![极光最盛时的草原人家。青绿与紫色光带横过村庄，窗户和火炬发出暖光，萤火虫散落在草地上。](docs/images/pastoral-desktop-night.webp)
+
+*选择极光强度峰值的真实渲染时刻；青绿与紫色光带同时照亮草地、屋顶和示例图标。*
 
 ## 桌宠
 
@@ -84,7 +86,7 @@
 
 ![梁圣大胸肌实机对照。左图为待机姿势，右图为同时按住 A 和 P，两侧 Q 弹胸肌各压一键。](docs/images/hush-typist.webp)
 
-**实机演示（约 12 秒）**。画面中的光标移到梁圣身上时，他会直视前方并点头。光标移开后，眼睛恢复跟随。随后演示 A 和 P 同时压键和两侧独立回弹。 [播放 MP4](https://cdn.jsdelivr.net/gh/rhouselyn/Deskland@0e0e738158f157451be5ea3620df46262b578aec/docs/videos/liang-sheng-big-pecs.mp4) · [GitHub 视频文件](docs/videos/liang-sheng-big-pecs.mp4)
+**演示（约 9 秒）**。先演示 A 和 P 同时压键、两侧独立回弹及连续打字，再演示鼠标跟随和悬停点头。点头已加快到约 0.8 秒一次。 [播放 MP4](docs/videos/liang-sheng-big-pecs.mp4)
 
 ### 其他桌宠
 
@@ -94,13 +96,21 @@
 
 - **按你的习惯摆放。** 支持 65% 紧凑键盘和 108 键全尺寸键盘，键盘可面向猫咪或观众。大小可调 20%–150%，默认 53%。鼠标穿透、置顶和按键气泡可单独开关，互动音效和呼噜声默认关闭。
 - **需要时暂停。** 「暂停监听并隐藏」会停止桌宠的键鼠监听并隐藏角色。密码输入保护默认开启。按键事件在桌宠进程内处理，设置页显示当日击键数和每分钟击键数。
-- **定制皮肤。** 可以在设置页修改猫咪的颜色、花纹和斑点，使用新 ID 另存为角色。供 MCP 客户端使用的本地皮肤扩展默认关闭。桌宠和壁纸共用 Deskland 的开机启动开关。
+- **定制皮肤。** 可以在设置页修改猫咪的颜色、花纹和斑点，使用新 ID 另存为角色。供 MCP 客户端使用的本地皮肤扩展默认关闭。桌宠和壁纸共用 desklalaland 的开机启动开关。
 
 桌宠基于 [qianyiai/KuroCat 4.7.0](https://github.com/qianyiai/kurocat)。[集成说明和第三方许可](third_party/KuroCat/DESKLAND.md)
 
+## 鼠标尾影
+
+设置页第三个「鼠标尾影」入口可导入图片、GIF 和视频，本地转换、自动去纯色背景。移动时出现，停下后淡出；出现频率最高 60 次/秒，每个落点固定一帧；连续移动时，新落点按时间取下一帧。图片以鼠标位置为中心并保持穿透。可调大小、透明度、快进 / 慢放、停留时长和间距，也可开启「速度跟随」，继承出现时的鼠标速度短暂滑行，逐渐减速淡出。内置「惊鸿一瞥」「捧腹大笑」「奶蛋」三款素材。 [导入接口与格式限制](docs/mouse-trails.md)
+
+![鼠标尾影设置与捧腹大笑逐帧效果。速度跟随已开启，尾影沿曲线路径短暂滑行。](docs/images/mouse-trails.webp)
+
+**速度跟随演示（约 8 秒）**。鼠标停止后，已有落点不会追赶光标，而是沿出现时的方向继续滑行一小段，逐渐减速淡出。 [播放 MP4](docs/videos/mouse-trails-speed-follow.mp4)
+
 ## 下载与运行
 
-Deskland Preview 是免费的开源体验版，适用于 **64 位 Windows 10 / 11**，需要 **Microsoft Edge WebView2 Runtime**。壁纸覆盖主显示器，以核显 30 fps 为目标。设置支持简体中文和英文，壁纸世界存档、位置设置及桌宠数据保存在本机的 `%LOCALAPPDATA%\DesklandPreview`。
+desklalaland 是免费的开源体验版，适用于 **64 位 Windows 10 / 11**，需要 **Microsoft Edge WebView2 Runtime**。壁纸覆盖主显示器，以核显 30 fps 为目标。设置支持简体中文和英文，壁纸世界存档、位置设置及桌宠数据保存在本机的 `%LOCALAPPDATA%\DesklandPreview`。
 
 - **体验本文的草原人家与 KuroCat 桌宠**，请从本仓库的当前源码构建。
 - **体验已发布的旧版本**。上游 v0.1.3 早于当前草原人家和 KuroCat 桌宠的实现，安装包未签名。 [v0.1.3 Windows 安装包](https://github.com/BLEZZ0102/Deskland/releases/tag/v0.1.3)
@@ -116,7 +126,7 @@ host\bin\Deskland.exe
 
 请保持 `host/` 和 `prototype/` 的相对位置。再次运行程序或双击托盘图标进入设置。托盘可暂停、重新载入或退出。也可以运行 `host\bin\Deskland.exe --exit` 退出并恢复 Windows 原壁纸。
 
-需要生成自己的安装包时，运行 `powershell -ExecutionPolicy Bypass -File tools\build-installer.ps1`。安装产物、SHA256 校验及对应源码 ZIP 位于 `dist/`。安装器使用当前用户的 `Programs\Deskland Preview` 目录，卸载会保留设置。
+需要生成自己的安装包时，运行 `powershell -ExecutionPolicy Bypass -File tools\build-installer.ps1`。安装产物、SHA256 校验及对应源码 ZIP 位于 `dist/`。安装器使用当前用户的 `Programs\desklalaland` 目录，卸载会保留设置。
 
 ### 浏览器预览与桌面设置
 
@@ -130,7 +140,7 @@ host\bin\Deskland.exe
 
 ### 来源、许可与反馈
 
-本仓库由 rhouselyn 独立维护，基于 BLEZZ0102 的 Deskland 继续开发，保留原作者署名。项目源码和随附主题素材按 GPL-3.0 发布。 [上游项目](https://github.com/BLEZZ0102/Deskland) · [GPL-3.0](LICENSE) · [第三方许可](THIRD_PARTY_NOTICES.md) · [名称与图标使用说明](TRADEMARKS.md) · [反馈问题或建议](https://github.com/rhouselyn/Deskland/issues)
+desklalaland 由 rhouselyn 独立维护，基于 BLEZZ0102 的 Deskland 继续开发，保留原作者署名。项目源码和随附主题素材按 GPL-3.0 发布。 [上游项目](https://github.com/BLEZZ0102/Deskland) · [GPL-3.0](LICENSE) · [第三方许可](THIRD_PARTY_NOTICES.md) · [名称与图标使用说明](TRADEMARKS.md) · [反馈问题或建议](https://github.com/rhouselyn/Deskland/issues)
 
 ---
 
@@ -189,17 +199,25 @@ The default uses a **17:29** fixed clock, a city-level Shenzhen reference locati
 
 ![Liang Sheng Big Pecs at rest on the left and holding A and P with two springy pecs on the right](docs/images/hush-typist.webp)
 
-**Windows demo (about 12 seconds).** The on-screen cursor moves over Liang Sheng, who looks straight ahead and nods. His eyes follow the cursor again when it moves away. Both pecs then press A and P and rebound one at a time. [Play MP4](https://cdn.jsdelivr.net/gh/rhouselyn/Deskland@0e0e738158f157451be5ea3620df46262b578aec/docs/videos/liang-sheng-big-pecs.mp4) · [GitHub video file](docs/videos/liang-sheng-big-pecs.mp4)
+**Demo (about 9 seconds).** Keyboard actions come first: A and P together, independent rebounds and continuous typing. Mouse tracking and hover nodding follow. Nodding now takes about 0.8 seconds per cycle. [Play MP4](docs/videos/liang-sheng-big-pecs.mp4)
 
 Other companions include **Black Cat, Ragdoll, Orange Tabby, Calico, Tuxedo, Siamese and BigFish**. They react to typing and mouse movement, doze when idle, close their eyes when petted and enter hunting mode when you shake the mouse quickly. Liang Sheng Big Pecs starts silent, click-through and at 53% size.
 
-![Seven built-in pet characters rendered by the Deskland pet previews](docs/images/desktop-pets.webp)
+![Seven built-in pet characters rendered by the desklalaland pet previews](docs/images/desktop-pets.webp)
 
 The **Pets** tab includes compact 65% and full-size 108-key keyboards, two keyboard orientations, 20–150% sizing, topmost and click-through controls, key bubbles, sound and purring. The password input guard is on by default. **Pause input and hide** suspends the pet and its input hooks. Customize cat skins locally or enable the optional MCP skin integration, which starts off. The pet is based on [qianyiai/KuroCat 4.7.0](https://github.com/qianyiai/kurocat). [Integration and license notes](third_party/KuroCat/DESKLAND.md)
 
+### Mouse trails
+
+The third settings tab imports images, GIFs and videos into mouse trails, converts them locally and removes solid backgrounds. Emit up to 60 static stamps per second: each stamp keeps its birth frame while new stamps advance through the media. Stamps are centered on the cursor and remain click-through. Adjust size, opacity, playback speed, lifetime and spacing, or enable a brief inertial glide that slows and fades without chasing the cursor. Built-in assets are A fleeting glimpse, Belly laugh and Milky egg. [Import API and limits](docs/mouse-trails.md)
+
+![Mouse trail settings with Belly laugh emitted as static frames along a curved path. Speed follow is enabled.](docs/images/mouse-trails.webp)
+
+**Speed-follow demo (about 8 seconds).** When the cursor stops, existing stamps coast briefly in their birth direction, slow down and fade instead of chasing the cursor. [Play MP4](docs/videos/mouse-trails-speed-follow.mp4)
+
 ### Download and build
 
-Deskland Preview is free and open source. It requires **64-bit Windows 10 or 11** and **Microsoft Edge WebView2 Runtime**, runs the wallpaper on the primary monitor and targets 30 fps on integrated graphics. The app supports English and Simplified Chinese. Location, world saves and pet settings are stored locally under `%LOCALAPPDATA%\DesklandPreview`.
+desklalaland is free and open source. It requires **64-bit Windows 10 or 11** and **Microsoft Edge WebView2 Runtime**, runs the wallpaper on the primary monitor and targets 30 fps on integrated graphics. The app supports English and Simplified Chinese. Location, world saves and pet settings are stored locally under `%LOCALAPPDATA%\DesklandPreview`.
 
 Build the current source to try the village and KuroCat pet featured here. The upstream v0.1.3 installer is unsigned and predates these implementations. [Upstream v0.1.3 Windows installer](https://github.com/BLEZZ0102/Deskland/releases/tag/v0.1.3)
 

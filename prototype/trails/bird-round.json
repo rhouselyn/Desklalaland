@@ -1,0 +1,9 @@
+{
+  "name": "round",
+  "width": 192,
+  "height": 192,
+  "cols": 1,
+  "delays": [
+    1000
+  ]
+}

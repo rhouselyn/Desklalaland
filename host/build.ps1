@@ -58,8 +58,8 @@ if ($appVersion -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid application versio
 $versionSource = Join-Path $bin 'Deskland-version.cs'
 $versionText = @"
 using System.Reflection;
-[assembly: AssemblyTitle("Deskland Preview")]
-[assembly: AssemblyProduct("Deskland Preview")]
+[assembly: AssemblyTitle("desklalaland")]
+[assembly: AssemblyProduct("desklalaland")]
 [assembly: AssemblyVersion("$appVersion.0")]
 [assembly: AssemblyFileVersion("$appVersion.0")]
 [assembly: AssemblyCopyright("Copyright 2026 Deskland authors")]
@@ -70,7 +70,7 @@ using System.Reflection;
     /out:"$bin\Deskland.exe" `
     /r:System.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll `
     /r:"$lib\Microsoft.Web.WebView2.Core.dll" /r:"$lib\Microsoft.Web.WebView2.WinForms.dll" `
-    "$root\DesktopTaskbar.cs" "$root\DesktopIconLight.cs" "$root\DesktopPet.cs" "$root\DesktopHost.cs" "$root\Themes.cs" "$root\PastoralStore.cs" "$versionSource"
+    "$root\DesktopTaskbar.cs" "$root\DesktopIconLight.cs" "$root\DesktopPet.cs" "$root\DesktopTrails.cs" "$root\DesktopHost.cs" "$root\Themes.cs" "$root\PastoralStore.cs" "$versionSource"
 if ($LASTEXITCODE -ne 0) { throw '编译失败' }
 foreach ($assembly in $assemblies) { Copy-Item -LiteralPath (Join-Path $lib $assembly.Name) -Destination $bin -Force }
 $tapTarget = Join-Path $bin 'ExplorerTAP-2026.2.dll'

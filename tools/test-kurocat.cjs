@@ -11,7 +11,7 @@ const elements=new Map(),get=id=>{
 const sent=[];
 const ctx=vm.createContext({document:{getElementById:get,querySelectorAll:()=>[],activeElement:null},
  window:{},requestAnimationFrame:()=>0,lang:'zh-CN',host:true,t:(key,vars)=>key==='petStats'?`${vars.total}/${vars.kpm}`:key,
- send:m=>sent.push(m),layoutPreview(){}});
+ send:m=>sent.push(m),layoutPreview(){},stopTrailPreview(){},renderTrails(){}});
 vm.runInContext(read('prototype/pets.js'),ctx);
 const run=code=>vm.runInContext(code,ctx);
 assert.equal(run('petState.v.breed'),'shush');
@@ -26,6 +26,7 @@ run('receivePet({v:{enabled:1,breed:"calico",scale:125},running:true,total:123,k
 assert.equal(get('petStatus').textContent,'petRunning');assert.equal(get('petStats').textContent,'123/45');
 assert.equal(get('petScaleValue').textContent,'125%');assert.equal(get('petEnabled').checked,true);
 run('showDesklandSection("themes")');assert.equal(get('themesView').hidden,false);
+run('showDesklandSection("trails")');assert.equal(get('trailsView').hidden,false);assert.equal(get('themesView').hidden,true);assert.equal(get('petsView').hidden,true);
 let cardWrites=0,cardMarkup=get('petList').innerHTML,clears=0;
 Object.defineProperty(get('petList'),'innerHTML',{get:()=>cardMarkup,set:value=>{cardMarkup=value;cardWrites++;}});
 ctx.window.DesklandPetPreview={clear(){clears++;}};

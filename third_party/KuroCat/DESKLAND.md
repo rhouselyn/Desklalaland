@@ -1,4 +1,4 @@
-# Deskland Preview integration
+# desklalaland integration
 
 Source: https://github.com/qianyiai/kurocat
 Version: 4.7.0, revision fa0f3504b434d366c41758dfedff03228fa9abae

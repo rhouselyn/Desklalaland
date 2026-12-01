@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Deskland Preview Pet",
+  "productName": "desklalaland Pet",
   "version": "4.7.0",
   "identifier": "app.deskland.preview.pet",
   "build": {
@@ -15,7 +15,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Deskland Preview Pet",
+        "title": "desklalaland Pet",
         "width": 420,
         "height": 440,
         "resizable": false,
@@ -37,7 +37,7 @@
   "bundle": {
     "active": false,
     "targets": "all",
-    "publisher": "Deskland Preview",
+    "publisher": "desklalaland",
     "shortDescription": "Minimalist desktop cat typing & mouse companion",
     "icon": [
       "icons/32x32.png",

@@ -1115,9 +1115,9 @@ export class KuroCatEngine {
       const overTorso = ((spriteX - 628) / 425) ** 2 + ((spriteY - 984) / 160) ** 2 < 1;
       const hovering = !this.embedded && (overHead || overTorso);
       const turn = Math.PI * 2;
-      this.shushNodPhase = hovering ? (this.shushNodPhase + this.lastDt * turn / 1.3) % turn : 0;
+      this.shushNodPhase = hovering ? (this.shushNodPhase + this.lastDt * turn / 0.8) % turn : 0;
       const nodTarget = (1 - Math.cos(this.shushNodPhase)) / 2;
-      this.shushNod += (nodTarget - this.shushNod) * (1 - Math.exp(-9 * this.lastDt));
+      this.shushNod += (nodTarget - this.shushNod) * (1 - Math.exp(-14 * this.lastDt));
       if (!hovering && this.shushNod < 0.001) this.shushNod = 0;
       const dx = (spriteX - 610) * scale;
       const dy = (spriteY - 545) * scale;
