@@ -126,6 +126,11 @@
       dots:looking?Math.min(3,1+Math.floor((age-approach)/1.1)):0};
   }
 
+  function restoreVisit(visit){
+    if(!visit||![visit.x,visit.y,visit.since].every(Number.isFinite))return null;
+    return {x:visit.x,y:visit.y,since:visit.since,route:restoredRoute(visit.route)};
+  }
+
   function insideFootprint(c,p,padding=0){
     const dx=Math.max(0,Math.abs(p.x-c.x)-(p.rx??0)),dy=Math.max(0,Math.abs(p.y-c.y)-(p.ry??0));
     return (dx/(c.radius+padding))**2+(dy/(c.radius*squash+padding))**2<=1;
@@ -191,29 +196,27 @@
   }
 
   class CropCircles{
-    constructor(){this.circle=null;this.nextAt=null;this.visit=null;}
+    constructor(){this.circle=null;this.nextAt=null;this.visits=[];}
 
     summon(w,x,y,x2,y2,objects){
       if(!w.free||![x,y,x2,y2].every(Number.isFinite))return false;
       const left=Math.min(x,x2),right=Math.max(x,x2),top=Math.min(y,y2),bottom=Math.max(y,y2);
       if(left<0||top<0||right>w.width||bottom>w.height||right-left<4||bottom-top<4)return false;
-      this.visit={x:(left+right)/2,y:(top+bottom)/2,since:w.time,route:flightRoute(w)};
-      if(this.circle)return false;
       const overlaps=o=>o.x<right&&o.x+o.w>left&&o.y<bottom&&o.y+o.h>top;
       const ground=objects.filter(o=>!['cloud','field'].includes(o.kind));
-      if(w.icons.some(r=>(left>=r.x&&right<=r.x+r.w&&top>=r.y&&bottom<=r.y+r.h)||
-        (r.x>=left&&r.x+r.w<=right&&r.y>=top&&r.y+r.h<=bottom))||
-        ground.some(o=>overlaps({x:o.x-o.rx,y:o.y-o.ry,w:o.rx*2,h:o.ry*2})))return false;
+      if(w.icons.some(overlaps)||ground.some(o=>overlaps({x:o.x-o.rx,y:o.y-o.ry,w:o.rx*2,h:o.ry*2})))return false;
+      const visit={x:(left+right)/2,y:(top+bottom)/2,since:w.time,route:flightRoute(w)};
+      if(this.circle){this.visits.push(visit);return false;}
       const preferred=Math.max(minRadius,Math.min(maxRadius,(right-left)/2-4,(bottom-top)/(2*squash)-4));
       for(let radius=preferred;radius>=minRadius;radius=Math.max(minRadius,radius-4)){
         const site={x:(left+right)/2,y:(top+bottom)/2,radius,manual:true};
         if(cleared(w,site,ground)&&w.homes.some(h=>w.path(h.door,site,w.free,true).length)){
-          this.circle={...site,seed:Math.floor(Math.random()*0x100000000),stage:'forming',since:w.time,crew:[],progress:0,retryAt:0,route:this.visit.route};
-          this.visit=null;
+          this.circle={...site,seed:Math.floor(Math.random()*0x100000000),stage:'forming',since:w.time,crew:[],progress:0,retryAt:0,route:visit.route};
           return true;
         }
         if(radius===minRadius)break;
       }
+      this.visits.push(visit);
       return false;
     }
 
@@ -234,7 +237,7 @@
     }
 
     update(w,dt,fireflies){
-      if(this.visit&&!visitFlight(this.visit,w.time).visible)this.visit=null;
+      this.visits=this.visits.filter(visit=>w.time-visit.since<approach+4.2+departure);
       const c=this.circle;
       if(!c){
         // 用实际推进的世界时间排期，固定光照、午夜或暂停都不补触发。
@@ -250,7 +253,7 @@
         const objects=this.objects(w,fireflies).filter(o=>!c.manual||o.kind!=='field');
         if(elapsed>=approach&&elapsed-dt<approach&&!cleared(w,c,objects)){
           const pose=flight(c,w.time);
-          this.visit={x:pose.x,y:pose.y+23,since:w.time-approach,route:c.route};this.circle=null;return;
+          this.visits.push({x:pose.x,y:pose.y+23,since:w.time-approach,route:c.route});this.circle=null;return;
         }
         if(elapsed>=approach+carve+departure)this.stage(w,'waiting');
         return;
@@ -357,7 +360,7 @@
     }
 
     layout(w){
-      if(this.visit&&!this.visit.route)this.visit.route=flightRoute(w);
+      for(const visit of this.visits)if(!visit.route)visit.route=flightRoute(w);
       const c=this.circle;
       if(!c)return;
       if(c.stage==='forming'&&!c.route)c.route=flightRoute(w);
@@ -376,13 +379,11 @@
 
     owns(a){return !!this.circle&&this.circle.crew.includes(a.id)&&a.game===game&&human(a);}
 
-    snapshot(){return {circle:this.circle,nextAt:this.nextAt,visit:this.visit};}
+    snapshot(){return {circle:this.circle,nextAt:this.nextAt,visits:this.visits};}
 
     restore(data){
       this.nextAt=Number.isFinite(data?.nextAt)&&data.nextAt>=0?data.nextAt:null;
-      const visit=data?.visit;
-      this.visit=visit&&[visit.x,visit.y,visit.since].every(Number.isFinite)?
-        {x:visit.x,y:visit.y,since:visit.since,route:restoredRoute(visit.route)}:null;
+      this.visits=(Array.isArray(data?.visits)?data.visits:[data?.visit]).map(restoreVisit).filter(Boolean);
       const c=data?.circle;
       if(c&&[c.x,c.y,c.radius,c.since,c.progress,c.retryAt].every(Number.isFinite)&&
         (c.radius>=minRadius&&c.radius<=maxRadius||c.radius>=41&&c.radius<=56)&&

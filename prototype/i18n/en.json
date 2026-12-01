@@ -705,7 +705,7 @@
         },
         "clickEffects": {
           "label": "Effects on empty-space clicks",
-          "hint": "Click empty space for birds by day or meteors at night. Select objects and click to move them. An empty marquee calls a saucer and may partly overlap icon edges. The saucer inspects unsuitable sites or an existing circle and leaves. Marquee interactions remain available when click effects are off.",
+          "hint": "Click empty space for birds by day or meteors at night. Select objects and click to move them. Only a marquee over empty space calls a saucer. Each saucer completes its own flight. It inspects unsuitable sites or an existing circle before leaving. Marquee interactions remain available when click effects are off.",
           "options": ["Off", "On"]
         },
         "showIconClouds": {

@@ -13,11 +13,12 @@ function createPastoralScene() {
   let meteorBursts=[],meteorPaths=[],lastClick=-Infinity,lastSpawn=-Infinity,clickHeading=-1,vertical=false;
   let selection=null,lastMarks=-Infinity,editRevision=0,lastEventTick=performance.now();
   const marks=document.getElementById('selectionMarks');
-  const texture=gl.createTexture(),lightTexture=gl.createTexture(),cropTexture=gl.createTexture(),airTexture=gl.createTexture();
+  const texture=gl.createTexture(),lightTexture=gl.createTexture(),cropTexture=gl.createTexture();
   const cropRect=new Float32Array(4),cropTiming=new Float32Array(2);
-  const airRect=new Float32Array(4),airLayer=document.createElement('canvas'),airContext=airLayer.getContext('2d');
+  const airTextures=[];
+  let airPoses=[],airProgram;
   function setup(t){gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));}
-  setup(texture);setup(lightTexture);setup(cropTexture);setup(airTexture);
+  setup(texture);setup(lightTexture);setup(cropTexture);
   const textureSizes=new Map();
   function uploadCanvas(t,c){
     gl.bindTexture(gl.TEXTURE_2D,t);
@@ -233,22 +234,55 @@ function createPastoralScene() {
       for(let i=0;i<pose.dots;i++)ellipse(g,x+(i-(pose.dots-1)/2)*4,y-23,1,1,'#52634f');
     }
   }
-  function drawAir(scale){
-    const {circle,visit}=world.cropCircles,poses=[];
-    if(circle?.stage==='forming')poses.push(PastoralCropCircles.flight(circle,world.time));
-    if(visit)poses.push(PastoralCropCircles.visitFlight(visit,world.time));
-    const visible=poses.filter(p=>p.visible&&p.x>=-36&&p.x<=W+36&&p.y>=-12&&p.y<=H+36);
-    if(!visible.length){airRect[2]=0;return poses;}
-    const left=Math.min(...visible.map(p=>p.x))-18,top=Math.min(...visible.map(p=>p.y))-32;
-    const width=Math.max(...visible.map(p=>p.x))+18-left,height=Math.max(...visible.map(p=>p.y))+12-top;
-    const pw=Math.ceil(width*scale-1e-6),ph=Math.ceil(height*scale-1e-6);
-    if(airLayer.width!==pw||airLayer.height!==ph){airLayer.width=pw;airLayer.height=ph;}
-    airContext.resetTransform();airContext.clearRect(0,0,pw,ph);
-    airContext.setTransform(pw/width,0,0,ph/height,-left*pw/width,-top*ph/height);
-    for(const pose of visible)drawAlien(airContext,pose);
-    airRect.set([left,top,width,height]);
-    gl.activeTexture(gl.TEXTURE14);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);uploadCanvas(airTexture,airLayer);
-    return poses;
+  function drawAir(hasMeteor){
+    if(!airPoses.length)return;
+    // Ships keep their foreground order without uploading the space between them.
+    airProgram??=program(`#version 300 es
+precision highp float;
+uniform sampler2D uShip, uMeteorLight;
+uniform bool uHasMeteor;
+uniform float uMeteorBrightness;
+uniform vec3 uAmbient;
+in vec2 vSprite, vScreen;
+out vec4 o;
+void main(){
+  vec4 ship=texture(uShip,vSprite);
+  vec3 meteor=uHasMeteor?min(texture(uMeteorLight,vScreen).rgb,vec3(.18))*uMeteorBrightness:vec3(0.);
+  o=vec4(ship.rgb*mix(vec3(1.),uAmbient,.65)+meteor*(.1+.35*ship.rgb),ship.a);
+}`,`#version 300 es
+uniform vec2 uRes, uOrigin;
+out vec2 vSprite, vScreen;
+void main(){
+  vSprite=vec2(float(gl_VertexID & 1),float(gl_VertexID >> 1));
+  vScreen=(uOrigin+vSprite*vec2(36.,44.))/uRes;
+  gl_Position=vec4(vScreen*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
+}`);
+    const {p,U}=airProgram;
+    gl.useProgram(p);
+    gl.activeTexture(gl.TEXTURE14);
+    gl.uniform1i(U.uShip,14);
+    gl.uniform1i(U.uMeteorLight,11);
+    gl.uniform1i(U.uHasMeteor,hasMeteor?1:0);
+    gl.uniform1f(U.uMeteorBrightness,P.meteorBrightness);
+    gl.uniform3fv(U.uAmbient,paint.ambient);
+    gl.uniform2f(U.uRes,cv.width/cv._scale,cv.height/cv._scale);
+    gl.enable(gl.BLEND);
+    gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+    for(const pose of airPoses){
+      if(pose.x< -18||pose.x>W+18||pose.y< -12||pose.y>H+32)continue;
+      const dots=pose.dots||0;
+      if(!airTextures[dots]){
+        const t=gl.createTexture(),image=sprite('crop-circle-flight-'+dots,36,44,g=>drawAlien(g,{x:18,y:32,dots}));
+        setup(t);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+        uploadCanvas(t,image);
+        airTextures[dots]=t;
+      }
+      gl.bindTexture(gl.TEXTURE_2D,airTextures[dots]);
+      gl.uniform2f(U.uOrigin,pose.x-18,pose.y-32);
+      gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    }
+    gl.disable(gl.BLEND);
   }
   function drawFarm(key,h,drawModel){
     const im=sprite(key,farm.w,farm.h,drawModel);
@@ -527,8 +561,8 @@ function createPastoralScene() {
     const left=Math.min(x,x2),right=Math.max(x,x2),top=Math.min(y,y2),bottom=Math.max(y,y2);
     const objects=PastoralSelection.objects(world,extras());
     selection=new Set(PastoralSelection.pick(objects,x,y,x2,y2));
-    // 混合框选仍交给资源管理器；空白框选允许擦到图标边缘。
-    if(selection.size&&icons.some(ic=>ic.x<right&&ic.x+ic.w>left&&ic.y<bottom&&ic.y+ic.h>top)){
+    // 有图标的选框由资源管理器处理。
+    if(icons.some(ic=>ic.x<right&&ic.x+ic.w>left&&ic.y<bottom&&ic.y+ic.h>top)){
       clearSelection();return;
     }
     if(!selection.size&&!PREVIEW){
@@ -565,7 +599,11 @@ function createPastoralScene() {
     if(!world.free)return;
     const ambientTime=reducedMotion.matches?0:now;
     const scale=cv._scale,box=cv.getBoundingClientRect(),pw=Math.round(box.width*scale),ph=Math.round(box.height*scale);
-    const airPoses=drawAir(scale);
+    const {circle,visits}=world.cropCircles;
+    airPoses=[];
+    if(circle?.stage==='forming')airPoses.push(PastoralCropCircles.flight(circle,world.time));
+    for(const visit of visits)airPoses.push(PastoralCropCircles.visitFlight(visit,world.time));
+    airPoses=airPoses.filter(p=>p.visible);
     if(layer.width!==pw||layer.height!==ph){layer.width=pw;layer.height=ph;lastDraw=-Infinity;}
     // 局部精灵预绘入缓存，世界层 15Hz 上传；草地和云继续以 30fps 绘制。
     if(now-lastDraw<65&&layer.width===pw&&layer.height===ph)return;lastDraw=now;
@@ -793,7 +831,7 @@ function createPastoralScene() {
     gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,mask);
     return true;
   }
-  return {world,update,draw,receive,clickAt,selectBox,clearSelection,moveSelection,triggerEvent,syncPreviewGesture,aurora,tryMeteor,drawMeteorLight,meteorAt,get meteorActive(){return activeTrails.length>0;},get solar(){return solar;},get paint(){return paint;},get location(){return location;},texture,lightTexture,cropTexture,cropRect,cropTiming,airTexture,airRect,shade,save,setTime(date){override=date;lastSun=-Infinity;},cache};
+  return {world,update,draw,drawAir,receive,clickAt,selectBox,clearSelection,moveSelection,triggerEvent,syncPreviewGesture,aurora,tryMeteor,drawMeteorLight,meteorAt,get meteorActive(){return activeTrails.length>0;},get solar(){return solar;},get paint(){return paint;},get location(){return location;},texture,lightTexture,cropTexture,cropRect,cropTiming,shade,save,setTime(date){override=date;lastSun=-Infinity;},cache};
 }
 function preparePastoral(now,dt){if(!pastoralScene)pastoralScene=createPastoralScene();pastoralScene.update(now,dt);}
 

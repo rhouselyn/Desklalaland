@@ -51,14 +51,34 @@ for(const stage of ['forming','waiting','notice','report','fetch','carry','work'
   assert(!manual.summon(empty,450,330,160,120,[]),'a circle at any stage prevents another landing');
   assert.equal(manual.circle,requested);
 }
-const scout=manual.visit;
+assert.equal(manual.visits.length,7,'each additional summon keeps its own flight');
+const scout=manual.visits.at(-1);
 assert(scout&&scout.x===305&&scout.y===225,'a blocked request still sends a saucer to the requested location');
 assert.equal(CropCircles.visitFlight(scout,scout.since+1).dots,0);
 for(const [age,dots] of [[3,1],[4.2,2],[5.4,3]])
   assert.equal(CropCircles.visitFlight(scout,scout.since+age).dots,dots,'the inspection bubble gains dots one by one');
 assert(!CropCircles.visitFlight(scout,scout.since+10).visible,'the inspecting saucer leaves');
 const scouted=new CropCircles();scouted.restore(JSON.parse(JSON.stringify(manual.snapshot())));
-assert.deepEqual(scouted.visit,scout,'previews and reloads preserve the saucer visit');
+assert.deepEqual(scouted.visits,manual.visits,'previews and reloads preserve every active saucer');
+const legacyVisit=new CropCircles();legacyVisit.restore({visit:scout});
+assert.deepEqual(legacyVisit.visits,[scout],'old saves with a single visit still load');
+
+const overlapping=new CropCircles();
+overlapping.objects=()=>[];
+assert(!overlapping.summon(empty,55,75,65,85,[]),'a near-edge invocation sends a scout');
+const first=overlapping.visits[0];
+const later={...empty,time:empty.time+3};
+assert(overlapping.summon(later,170,130,430,320,[]),'a scout does not reserve the circle site');
+assert.equal(overlapping.visits[0],first,'a successful landing leaves earlier scouts in the air');
+assert(!overlapping.summon(later,570,270,590,290,[]));
+const second=overlapping.visits[1];
+assert(CropCircles.visitFlight(first,later.time).visible&&CropCircles.visitFlight(second,later.time).visible);
+overlapping.update({...later,time:empty.time+10},1);
+assert.deepEqual(overlapping.visits,[second],'the earlier scout finishes without affecting the later scout');
+assert.equal(overlapping.circle.stage,'forming','a carving saucer keeps flying alongside the scouts');
+overlapping.update({...later,time:later.time+10},1);
+assert.equal(overlapping.visits.length,0);
+assert.equal(overlapping.circle.stage,'waiting');
 const corners=new Set(),exits=new Set();
 for(let i=0;i<64;i++){
   const route=CropCircles.flightRoute(empty);
@@ -75,16 +95,20 @@ for(let i=0;i<64;i++){
 }
 assert.equal(corners.size,4);assert.equal(exits.size,4);
 manual.circle=null;
+const visitors=manual.visits.length;
 assert(!manual.summon(empty,170,130,430,320,[{x:425,y:315,rx:12,ry:12}]),'partial object overlap blocks an otherwise empty selection');
+assert.equal(manual.visits.length,visitors,'a partially boxed animal does not summon even a scouting saucer');
 empty.icons=[{x:425,y:315,w:40,h:60}];
-assert(manual.summon(empty,170,130,430,320,[]),'a marquee may touch an icon edge');
+assert(!manual.summon(empty,170,130,430,320,[]),'a marquee overlapping an icon does not summon');
+assert.equal(manual.visits.length,visitors);
 manual.circle=null;
 empty.icons=[{x:100,y:80,w:400,h:300}];
 assert(!manual.summon(empty,297,222,303,228,[]),'a marquee entirely inside an icon is blocked');
 empty.icons=[{x:250,y:190,w:40,h:60}];
 assert(!manual.summon(empty,170,130,430,320,[]),'a fully enclosed icon remains an icon selection');
 empty.icons=[{x:300,y:100,w:200,h:250}];
-assert(manual.summon(empty,170,130,430,320,[]),'the circle can overlap an icon without being entirely covered');
+assert(manual.summon(empty,297,222,300+1,226,[])===false,'a small marquee crossing into an icon is blocked');
+assert(manual.summon(empty,253,222,259,228,[]),'an empty marquee can place a circle whose outer footprint overlaps an icon');
 const iconCircle=manual.circle,originalObjects=manual.objects;
 manual.objects=()=>[];manual.update({...empty,time:empty.time+3},3);manual.objects=originalObjects;
 assert.equal(manual.circle,iconCircle,'the approach recheck preserves the relaxed icon rule');
@@ -137,8 +161,12 @@ for(const {strokes} of seeds){
   assert(width>farm.w*1.48&&height>farm.h,'the visible outer ring is larger than a house');
 }
 const intruder={x:interrupted.x+interrupted.radius+15,y:interrupted.y};
+w.cropCircles.summon(w,20,70,30,80,[]);
+const observing=w.cropCircles.visits[0];
 until(w,()=>w.cropCircles.circle===null,()=>[intruder]);
 assert(w.time-interrupted.since<4,'an animal entering the landing area during approach aborts the visit');
+assert.equal(w.cropCircles.visits[0],observing,'an aborted landing does not replace an active scout');
+assert.equal(w.cropCircles.visits[1].route,interrupted.route,'the aborted saucer continues on its own route');
 
 w.cropCircles.nextAt=w.time;
 until(w,()=>w.cropCircles.circle?.stage==='waiting');
