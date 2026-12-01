@@ -84,7 +84,7 @@
 
 ![梁圣大胸肌实机对照。左图为待机姿势，右图为同时按住 A 和 P，两侧 Q 弹胸肌各压一键。](docs/images/hush-typist.webp)
 
-**实机演示（约 8 秒）**。眼珠跟随光标，两侧胸肌同时压住 A 和 P，松开一侧就能看到它先弹回。 [播放 MP4](https://cdn.jsdelivr.net/gh/rhouselyn/Deskland@main/docs/videos/liang-sheng-big-pecs.mp4) · [GitHub 视频文件](docs/videos/liang-sheng-big-pecs.mp4)
+**实机演示（约 12 秒）**。画面中的光标移到梁圣身上时，他会直视前方并点头。光标移开后，眼睛恢复跟随。随后演示 A 和 P 同时压键和两侧独立回弹。 [播放 MP4](https://cdn.jsdelivr.net/gh/rhouselyn/Deskland@main/docs/videos/liang-sheng-big-pecs.mp4?v=hover) · [GitHub 视频文件](docs/videos/liang-sheng-big-pecs.mp4)
 
 ### 其他桌宠
 
@@ -189,7 +189,7 @@ The default uses a **17:29** fixed clock, a city-level Shenzhen reference locati
 
 ![Liang Sheng Big Pecs at rest on the left and holding A and P with two springy pecs on the right](docs/images/hush-typist.webp)
 
-**Windows demo (about 8 seconds).** Watch his eyes follow the cursor, then see both pecs press A and P together and rebound one at a time. [Play MP4](https://cdn.jsdelivr.net/gh/rhouselyn/Deskland@main/docs/videos/liang-sheng-big-pecs.mp4) · [GitHub video file](docs/videos/liang-sheng-big-pecs.mp4)
+**Windows demo (about 12 seconds).** The on-screen cursor moves over Liang Sheng, who looks straight ahead and nods. His eyes follow the cursor again when it moves away. Both pecs then press A and P and rebound one at a time. [Play MP4](https://cdn.jsdelivr.net/gh/rhouselyn/Deskland@main/docs/videos/liang-sheng-big-pecs.mp4?v=hover) · [GitHub video file](docs/videos/liang-sheng-big-pecs.mp4)
 
 Other companions include **Black Cat, Ragdoll, Orange Tabby, Calico, Tuxedo, Siamese and BigFish**. They react to typing and mouse movement, doze when idle, close their eyes when petted and enter hunting mode when you shake the mouse quickly. Liang Sheng Big Pecs starts silent, click-through and at 53% size.
 
