@@ -46,7 +46,54 @@ export interface ChestStrike {
   released: number;
 }
 
-export function drawShushBody(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number, gazeX: number, gazeY: number) {
+let headLayers: {head: Path2D; torso: Path2D; finger: Path2D} | undefined;
+function shushHeadLayers() {
+  if (!headLayers) {
+    // Paths use the atlas pixel coordinates and follow the ink along the jaw and finger.
+    const head = new Path2D('M0 0 H627 V382 H466 Q466 398 448 410 L369 454 Q350 461 316 460 L239 449 L184 419 Q173 413 168 405 H0 Z');
+    const torso = new Path2D('M0 0 H627 V574 H0 Z');
+    torso.addPath(head);
+    const finger = new Path2D('M269 427 Q283 409 287 381 Q288 364 290 358 Q296 350 304 355 Q316 359 313 380 Q312 405 303 425 Z');
+    headLayers = {head, torso, finger};
+  }
+  return headLayers;
+}
+
+export function drawShushHead(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number, gazeX: number, gazeY: number, nod: number) {
+  const image = shushAtlas();
+  if (!image.naturalWidth) return;
+  const {head, finger} = shushHeadLayers();
+  ctx.save();
+  ctx.translate(x, y + 44 * nod * scale);
+  ctx.scale(scale, scale);
+  ctx.save();
+  ctx.scale(2, 2);
+  ctx.clip(head);
+  ctx.drawImage(image, 0, 0, 627, 574, 0, 0, 627, 574);
+  // Fill the lip segment covered by the fixed finger in the original drawing.
+  ctx.clip(finger);
+  ctx.fillStyle = '#ffb17e';
+  ctx.fillRect(268, 350, 48, 78);
+  ctx.fillStyle = '#dd7966';
+  ctx.beginPath();
+  ctx.moveTo(268, 383);
+  ctx.quadraticCurveTo(293, 354, 350, 379);
+  ctx.quadraticCurveTo(327, 408, 290, 393);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#1b100c';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(265, 385);
+  ctx.quadraticCurveTo(305, 350, 352, 381);
+  ctx.stroke();
+  ctx.restore();
+  eye(ctx, 366, 566, 183, gazeX, gazeY);
+  eye(ctx, 662, 527, 192, gazeX, gazeY);
+  ctx.restore();
+}
+
+export function drawShushBody(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number, gazeX: number, gazeY: number, nod: number) {
   const image = shushAtlas();
   if (!image.naturalWidth) return;
   ctx.save();
@@ -67,9 +114,15 @@ export function drawShushBody(ctx: CanvasRenderingContext2D, x: number, y: numbe
   ctx.lineTo(546, 1100);
   ctx.lineTo(445, 1080);
   ctx.fill();
-  ctx.drawImage(image, 0, 0, 627, 574, 0, 0, 1254, 1148);
-  eye(ctx, 366, 566, 183, gazeX, gazeY);
-  eye(ctx, 662, 527, 192, gazeX, gazeY);
+  if (nod > 0) {
+    ctx.scale(2, 2);
+    ctx.clip(shushHeadLayers().torso, 'evenodd');
+    ctx.drawImage(image, 0, 0, 627, 574, 0, 0, 627, 574);
+  } else {
+    ctx.drawImage(image, 0, 0, 627, 574, 0, 0, 1254, 1148);
+    eye(ctx, 366, 566, 183, gazeX, gazeY);
+    eye(ctx, 662, 527, 192, gazeX, gazeY);
+  }
   ctx.restore();
 }
 
@@ -145,8 +198,16 @@ export function drawChest(ctx: CanvasRenderingContext2D, side: 'left'|'right', x
   ctx.restore();
 }
 
-export function drawShushArm(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number) {
+export function drawShushArm(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number, nodding: boolean) {
   const image = shushAtlas();
   if (!image.naturalWidth) return;
+  if (nodding) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale * 2, scale * 2);
+    ctx.clip(shushHeadLayers().finger);
+    ctx.drawImage(image, 0, 0, 627, 574, 0, 0, 627, 574);
+    ctx.restore();
+  }
   ctx.drawImage(image, 0, 576, 236, 172, x + 178 * scale, y + 844 * scale, 472 * scale, 344 * scale);
 }

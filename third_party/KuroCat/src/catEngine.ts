@@ -9,7 +9,7 @@ import {
 } from './keyboardLayout';
 import { catAudio } from './audio';
 import { resolveCustomSkin, type CatSkinConfig, type ResolvedSkin } from './catSkins';
-import { drawChest, drawShushArm, drawShushBody, type ChestStrike } from './shushRenderer';
+import { drawChest, drawShushArm, drawShushBody, drawShushHead, type ChestStrike } from './shushRenderer';
 import { DaFeiYuRenderer, type DaFeiYuLayout } from './dafeiyuRenderer';
 
 export const LOGICAL_W = 420;
@@ -102,6 +102,8 @@ export class KuroCatEngine {
   public keyboardOrientation: KeyboardOrientation = 'cat';
   private renderScale = 1.0;
   private embedded = false;
+  private shushNodPhase = 0;
+  private shushNod = 0;
   private chestStrikes: Record<'left'|'right', ChestStrike | null> = {left:null, right:null};
   private fishRenderer: DaFeiYuRenderer | null = null;
   private get dafeiyu(): DaFeiYuRenderer {
@@ -1106,15 +1108,29 @@ export class KuroCatEngine {
       const scale = 0.25;
       const x = this.kbCenterX - 627 * scale;
       const y = this.kbCenterY - this.kbHeight / 2 - 1110 * scale;
-      const dx = this.cursorRelX * this.logicalW - (x + 610 * scale);
-      const dy = this.cursorRelY * this.logicalH - (y + 545 * scale);
+      const spriteX = (this.cursorRelX * this.logicalW - x) / scale;
+      const spriteY = (this.cursorRelY * this.logicalH - y) / scale;
+      // Use the visible sprite for hover, including when click-through is locked.
+      const overHead = ((spriteX - 610) / 425) ** 2 + ((spriteY - 449) / 445) ** 2 < 1;
+      const overTorso = ((spriteX - 628) / 425) ** 2 + ((spriteY - 984) / 160) ** 2 < 1;
+      const hovering = !this.embedded && (overHead || overTorso);
+      const turn = Math.PI * 2;
+      this.shushNodPhase = hovering ? (this.shushNodPhase + this.lastDt * turn / 1.3) % turn : 0;
+      const nodTarget = (1 - Math.cos(this.shushNodPhase)) / 2;
+      this.shushNod += (nodTarget - this.shushNod) * (1 - Math.exp(-9 * this.lastDt));
+      if (!hovering && this.shushNod < 0.001) this.shushNod = 0;
+      const dx = (spriteX - 610) * scale;
+      const dy = (spriteY - 545) * scale;
       const radius = Math.max(65, Math.hypot(dx, dy));
-      drawShushBody(ctx, x, y, scale, dx / radius, dy / radius);
+      const gazeX = hovering ? 0 : dx / radius;
+      const gazeY = hovering ? 0 : dy / radius;
+      drawShushBody(ctx, x, y, scale, gazeX, gazeY, this.shushNod);
       this.drawKeyboard(ctx);
       const now = performance.now();
       drawChest(ctx, 'right', x, y, scale, this.chestStrikes.right, now);
       drawChest(ctx, 'left', x, y, scale, this.chestStrikes.left, now);
-      drawShushArm(ctx, x, y, scale);
+      if (this.shushNod > 0) drawShushHead(ctx, x, y, scale, gazeX, gazeY, this.shushNod);
+      drawShushArm(ctx, x, y, scale, this.shushNod > 0);
       if (this.showKeyBubbles && !this.privacyMode) this.drawKeyBubbles(ctx);
       ctx.restore();
       return;

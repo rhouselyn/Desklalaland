@@ -32,14 +32,21 @@ const motion = await new Promise((resolve, reject) => {
  socket.onerror = reject;
  socket.send(JSON.stringify({id:3,method:'Runtime.evaluate',params:{expression:`(async()=>{
    const ctx = document.getElementById('pet-canvas').getContext('2d');
-   const ellipse = ctx.ellipse, text = ctx.fillText;
+   const ellipse = ctx.ellipse, text = ctx.fillText, clear = ctx.clearRect;
    const tips = {}, legends = {}, pupils = [];
+   const eyeHeights = [];
    const emit = (event,payload)=>window.__TAURI_INTERNALS__.invoke('plugin:event|emit',{event,payload});
    const wait = ms=>new Promise(resolve=>setTimeout(resolve,ms));
-   let previousTip;
+   let previousTip, chestCount=0;
+   ctx.clearRect=function(...args){chestCount=0;return clear.apply(this,args);};
    ctx.ellipse = function(...args){
-     if(args[2]===19 && args[3]===23) pupils.push(args[0]);
+     if(args[2]===19 && args[3]===23){
+       pupils.push(args[0]);
+       const transform=ctx.getTransform();
+       if(pupils.length%2===1)eyeHeights.push({y:transform.f,scale:transform.d,chestCount});
+     }
      if(args[2]===19 && args[3]===12){
+       chestCount++;
        const transform=ctx.getTransform();
        const tip=transform.transformPoint(new DOMPoint(args[0],args[1]+args[3]));
        if(previousTip && transform.e<previousTip.root){
@@ -89,14 +96,36 @@ const motion = await new Promise((resolve, reject) => {
        await emit('kuro-input',{kind:'keyUp',vk:80});await wait(650);
      }
      await emit('kuro-settings',settings);
-     return {left,right,errors,returns};
-   } finally {ctx.ellipse=ellipse;ctx.fillText=text;}
+     async function hoverAt(relX,relY,duration) {
+       eyeHeights.length=0;
+       const end=performance.now()+duration;
+       do{
+         // A click-through window still receives screen coordinates with overCat false.
+         await emit('kuro-cursor',{relX,relY,overCat:false});
+         await wait(16);
+       }while(performance.now()<end);
+       return eyeHeights.slice();
+     }
+     const idle=await hoverAt(-1,.5,850);
+     const nod=await hoverAt(.5,.39,1450);
+     const gazeCenter=pupils.at(-1);
+     await hoverAt(.62,.39,180);
+     const gazeStill=pupils.at(-1);
+     const leaves=await hoverAt(.5,.81,850);
+     return {left,right,errors,returns,nodStart:nod[0].y,nodLow:Math.max(...nod.map(p=>p.y)),nodEnd:nod.at(-1).y,
+       idle:idle.at(-1).y,leftHead:leaves.at(-1).y,constantScale:nod.every(p=>p.scale===idle.at(-1).scale),
+       headInFront:nod.filter(p=>p.y>idle.at(-1).y+2).every(p=>p.chestCount===2),gazeCenter,gazeStill};
+   } finally {ctx.ellipse=ellipse;ctx.fillText=text;ctx.clearRect=clear;}
  })()`,awaitPromise:true,returnByValue:true}}));
 });
 socket.close();
 assert(!motion.exceptionDetails,JSON.stringify(motion.exceptionDetails));
 const pose=motion.result.value;
 assert(pose.right>pose.left+30 && pose.errors.every(d=>d<8) && pose.returns.every(d=>d<1),JSON.stringify(pose));
+assert(pose.nodLow>pose.nodStart+4 && pose.nodLow>pose.nodEnd+4 && pose.constantScale, 'hovering must dip and lift the head without scaling it');
+assert(pose.headInFront, 'the nodding head must be drawn above both chest muscles');
+assert.equal(pose.gazeStill,pose.gazeCenter,'pupils must keep looking forward while hovering');
+assert(Math.abs(pose.leftHead-pose.idle)<.1, 'moving onto the keyboard must let the head settle');
 console.log('PASS: pupils follow cursor; left/right chest contacts A/Q/P keycaps in both layouts and rebounds',pose);
 assert(!animation.exceptionDetails,JSON.stringify(animation.exceptionDetails));
 const frames=animation.result.value;
