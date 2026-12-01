@@ -86,7 +86,7 @@
 
 ![梁圣大胸肌实机对照。左图为待机姿势，右图为同时按住 A 和 P，两侧 Q 弹胸肌各压一键。](docs/images/hush-typist.webp)
 
-**演示（约 9 秒）**。先演示 A 和 P 同时压键、两侧独立回弹及连续打字，再演示鼠标跟随和悬停点头。点头已加快到约 0.8 秒一次。 [播放 MP4](docs/videos/liang-sheng-big-pecs.mp4)
+**演示（约 9 秒）**。先演示 A 和 P 同时压键、两侧独立回弹及连续打字，再演示鼠标跟随和悬停点头。点头已加快到约 0.8 秒一次。 [播放 MP4](https://cdn.jsdelivr.net/gh/rhouselyn/Desklalaland@main/docs/videos/liang-sheng-big-pecs.mp4) · [GitHub 文件](docs/videos/liang-sheng-big-pecs.mp4)
 
 ### 其他桌宠
 
@@ -106,7 +106,7 @@
 
 ![鼠标尾影设置与捧腹大笑逐帧效果。速度跟随已开启，尾影沿曲线路径短暂滑行。](docs/images/mouse-trails.webp)
 
-**速度跟随演示（约 8 秒）**。鼠标停止后，已有落点不会追赶光标，而是沿出现时的方向继续滑行一小段，逐渐减速淡出。 [播放 MP4](docs/videos/mouse-trails-speed-follow.mp4)
+**速度跟随演示（约 8 秒）**。鼠标停止后，已有落点不会追赶光标，而是沿出现时的方向继续滑行一小段，逐渐减速淡出。 [播放 MP4](https://cdn.jsdelivr.net/gh/rhouselyn/Desklalaland@main/docs/videos/mouse-trails-speed-follow.mp4) · [GitHub 文件](docs/videos/mouse-trails-speed-follow.mp4)
 
 ## 下载与运行
 
@@ -199,7 +199,7 @@ The default uses a **17:29** fixed clock, a city-level Shenzhen reference locati
 
 ![Liang Sheng Big Pecs at rest on the left and holding A and P with two springy pecs on the right](docs/images/hush-typist.webp)
 
-**Demo (about 9 seconds).** Keyboard actions come first: A and P together, independent rebounds and continuous typing. Mouse tracking and hover nodding follow. Nodding now takes about 0.8 seconds per cycle. [Play MP4](docs/videos/liang-sheng-big-pecs.mp4)
+**Demo (about 9 seconds).** Keyboard actions come first: A and P together, independent rebounds and continuous typing. Mouse tracking and hover nodding follow. Nodding now takes about 0.8 seconds per cycle. [Play MP4](https://cdn.jsdelivr.net/gh/rhouselyn/Desklalaland@main/docs/videos/liang-sheng-big-pecs.mp4) · [GitHub file](docs/videos/liang-sheng-big-pecs.mp4)
 
 Other companions include **Black Cat, Ragdoll, Orange Tabby, Calico, Tuxedo, Siamese and BigFish**. They react to typing and mouse movement, doze when idle, close their eyes when petted and enter hunting mode when you shake the mouse quickly. Liang Sheng Big Pecs starts silent, click-through and at 53% size.
 
@@ -213,7 +213,7 @@ The third settings tab imports images, GIFs and videos into mouse trails, conver
 
 ![Mouse trail settings with Belly laugh emitted as static frames along a curved path. Speed follow is enabled.](docs/images/mouse-trails.webp)
 
-**Speed-follow demo (about 8 seconds).** When the cursor stops, existing stamps coast briefly in their birth direction, slow down and fade instead of chasing the cursor. [Play MP4](docs/videos/mouse-trails-speed-follow.mp4)
+**Speed-follow demo (about 8 seconds).** When the cursor stops, existing stamps coast briefly in their birth direction, slow down and fade instead of chasing the cursor. [Play MP4](https://cdn.jsdelivr.net/gh/rhouselyn/Desklalaland@main/docs/videos/mouse-trails-speed-follow.mp4) · [GitHub file](docs/videos/mouse-trails-speed-follow.mp4)
 
 ### Download and build
 
