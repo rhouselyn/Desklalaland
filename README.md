@@ -63,8 +63,8 @@
 
 ### 演示视频
 
-- **夜间流星雨（24 秒）**。六颗流星先后掠过，光晕扫亮草地和示例桌面图标。 [播放 MP4](https://cdn.jsdelivr.net/gh/rhouselyn/Deskland@main/docs/videos/meteor-shower.mp4) · [GitHub 文件](docs/videos/meteor-shower.mp4)
-- **飞碟画麦圈与村民清扫（37 秒）**。从飞碟画圈、村民发现麦圈，到找人取工具、耙地播种和草地返青。清扫过程有快进。 [播放 MP4](https://cdn.jsdelivr.net/gh/rhouselyn/Deskland@main/docs/videos/crop-circle-cleanup.mp4) · [GitHub 文件](docs/videos/crop-circle-cleanup.mp4)
+- **夜间流星雨（24 秒）**。六颗流星先后掠过，光晕扫亮草地和示例桌面图标。 [播放 MP4](https://cdn.jsdelivr.net/gh/rhouselyn/Desklalaland@main/docs/videos/meteor-shower.mp4) · [GitHub 文件](docs/videos/meteor-shower.mp4)
+- **飞碟画麦圈与村民清扫（37 秒）**。从飞碟画圈、村民发现麦圈，到找人取工具、耙地播种和草地返青。清扫过程有快进。 [播放 MP4](https://cdn.jsdelivr.net/gh/rhouselyn/Desklalaland@main/docs/videos/crop-circle-cleanup.mp4) · [GitHub 文件](docs/videos/crop-circle-cleanup.mp4)
 
 ![空白拖框触发后，飞碟在草地上绘制怪圈](docs/images/pastoral-ufo.webp)
 
@@ -140,7 +140,7 @@ host\bin\Deskland.exe
 
 ### 来源、许可与反馈
 
-desklalaland 由 rhouselyn 独立维护，基于 BLEZZ0102 的 Deskland 继续开发，保留原作者署名。项目源码和随附主题素材按 GPL-3.0 发布。 [上游项目](https://github.com/BLEZZ0102/Deskland) · [GPL-3.0](LICENSE) · [第三方许可](THIRD_PARTY_NOTICES.md) · [名称与图标使用说明](TRADEMARKS.md) · [反馈问题或建议](https://github.com/rhouselyn/Deskland/issues)
+desklalaland 由 rhouselyn 独立维护，基于 BLEZZ0102 的 Deskland 继续开发，保留原作者署名。项目源码和随附主题素材按 GPL-3.0 发布。 [上游项目](https://github.com/BLEZZ0102/Deskland) · [GPL-3.0](LICENSE) · [第三方许可](THIRD_PARTY_NOTICES.md) · [名称与图标使用说明](TRADEMARKS.md) · [反馈问题或建议](https://github.com/rhouselyn/Desklalaland/issues)
 
 ---
 
@@ -190,8 +190,8 @@ The default uses a **17:29** fixed clock, a city-level Shenzhen reference locati
 
 ### Demo videos
 
-- **Nighttime meteor shower (24 seconds).** Six meteors light up the grass and sample desktop icons as they pass. [Play MP4](https://cdn.jsdelivr.net/gh/rhouselyn/Deskland@main/docs/videos/meteor-shower.mp4) · [GitHub file](docs/videos/meteor-shower.mp4)
-- **Saucer and crop circle cleanup (37 seconds).** From the saucer drawing the circle to villagers finding it, fetching tools, raking and reseeding. The cleanup is shown in time-lapse. [Play MP4](https://cdn.jsdelivr.net/gh/rhouselyn/Deskland@main/docs/videos/crop-circle-cleanup.mp4) · [GitHub file](docs/videos/crop-circle-cleanup.mp4)
+- **Nighttime meteor shower (24 seconds).** Six meteors light up the grass and sample desktop icons as they pass. [Play MP4](https://cdn.jsdelivr.net/gh/rhouselyn/Desklalaland@main/docs/videos/meteor-shower.mp4) · [GitHub file](docs/videos/meteor-shower.mp4)
+- **Saucer and crop circle cleanup (37 seconds).** From the saucer drawing the circle to villagers finding it, fetching tools, raking and reseeding. The cleanup is shown in time-lapse. [Play MP4](https://cdn.jsdelivr.net/gh/rhouselyn/Desklalaland@main/docs/videos/crop-circle-cleanup.mp4) · [GitHub file](docs/videos/crop-circle-cleanup.mp4)
 
 ### Desktop pet
 
@@ -234,4 +234,4 @@ For a browser preview, run `node prototype\serve.mjs` and open the local setting
 
 **Also included** are Beach, Meadow and Autumn Meadow, each with its own saved settings. Locked theme cards contain names, descriptions, thumbnails and purchase information.
 
-This is rhouselyn's independent community continuation of BLEZZ0102's Deskland, released under GPL-3.0. [Upstream project](https://github.com/BLEZZ0102/Deskland) · [GPL-3.0](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Name and icon guidelines](TRADEMARKS.md) · [Report an issue or share feedback](https://github.com/rhouselyn/Deskland/issues)
+This is rhouselyn's independent community continuation of BLEZZ0102's Deskland, released under GPL-3.0. [Upstream project](https://github.com/BLEZZ0102/Deskland) · [GPL-3.0](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Name and icon guidelines](TRADEMARKS.md) · [Report an issue or share feedback](https://github.com/rhouselyn/Desklalaland/issues)
