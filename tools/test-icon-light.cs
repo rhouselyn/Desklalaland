@@ -82,6 +82,18 @@ static class IconLightTest{
      type.GetMethod("PrepareAt").Invoke(patch,new object[]{bounds,0x45678933u});
      if(Native.IsWindowVisible(handle))throw new Exception("Preparing cached pixels must not show one icon before its group");
      visibility.Invoke(light,new object[]{true});Application.DoEvents();
+     var capture=typeof(DesktopIconLight).GetMethod("SetDesktopCapture");
+     if(capture==null)throw new Exception("Native icon drag needs to suspend tint overlays");
+     capture.Invoke(light,new object[]{true});
+     light.RefreshPlacement();
+     visibility.Invoke(light,new object[]{false});
+     visibility.Invoke(light,new object[]{true});
+     Application.DoEvents();
+     foreach(var sibling in group)
+      if(Native.IsWindowVisible(sibling.Handle))throw new Exception("No tint window may reappear during native mouse capture");
+     capture.Invoke(light,new object[]{false});
+     foreach(var sibling in group)
+      if(!Native.IsWindowVisible(sibling.Handle))throw new Exception("Tint windows must return together after mouse capture");
      for(int i=0;i<20;i++){
       visibility.Invoke(light,new object[]{false});light.RefreshPlacement();
       if(Native.IsWindowVisible(handle)||patch.IsDisposed)throw new Exception("Hidden desktop must retain, but never show, its cached overlay");

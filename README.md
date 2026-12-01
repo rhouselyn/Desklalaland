@@ -27,9 +27,9 @@
 | 操作 | 会发生什么 |
 | --- | --- |
 | **单击空白处** | 白天随机召来鸽群或候鸟，夜里召来流星。快速连点时，候鸟和流星沿同一方向出现，停约 8 秒再点会换方向。设置页的草原人家预览也可以单击。 |
-| **按住左键拖一个空框，再松开** | 草地上没框中村庄元素时，飞碟会从随机屏幕角落飞来。地面合适时留下随机图样的怪圈。位置不合适或已有怪圈时，它会悬停察看，冒出逐个增加的省略点，然后从随机屏幕边缘离开。 |
+| **按住左键拖一个空框，再松开** | 只有框内全是空地才会召来飞碟。连续框选可让多艘飞碟同屏，各自飞完。地面合适时会留下随机图样的怪圈。位置不合适或已有怪圈时，飞碟会悬停察看，再从屏幕边缘飞离。 |
 | **框住村庄元素，松手后再点一处空白** | 出现轮廓的元素会一起搬过去。可试试农舍、羊圈、草场、村民、牛羊、狗、火炬、云、飞鸟、蝴蝶或萤火虫。地面元素会尽量找附近可落脚的位置。村民会停下来张望，边牧会去找被移远的羊。框到壁纸元素和桌面图标时，Windows 接管普通图标框选。 |
-| **拖动桌面图标** | 图标云与云影平滑跟随，村庄布局和落脚点也会避让图标。 |
+| **拖动桌面图标** | Windows 显示原生拖影。松手后图标光色恢复，图标云、云影、村庄布局和落脚点按新位置更新。 |
 | **拖动或右键桌宠** | 拖动调整位置，右键打开 Deskland 设置。开启鼠标穿透时，先按住 **Alt** 再拖动或右键。 |
 
 在「主题 → 草原人家 → 桌面互动」可关闭单击触发效果，框选搬移和空白框选召飞碟仍可用。
@@ -151,9 +151,9 @@ host\bin\Deskland.exe
 | Gesture | What happens |
 | --- | --- |
 | **Click empty desktop space** | Call a pigeon flock or migrating birds by day, or meteors by night. Quick repeat clicks send migrants and meteors in the same direction. Wait about eight seconds for a new direction. The Meadow Village settings preview also supports clicks. |
-| **Drag an empty selection box and release** | A saucer flies in from a random corner. It draws a crop circle on suitable open ground. If the site is unsuitable or a circle already exists, it hovers with a growing thought bubble and flies away. |
+| **Drag an empty selection box and release** | Only an empty box summons a saucer. Repeated summons can bring several saucers into view, each with its own flight. A saucer draws a crop circle on suitable open ground or hovers to investigate an unsuitable site before leaving. |
 | **Box-select scenery, then click a new spot** | Move the outlined objects together. Try houses, the sheepfold, grazing fields, people, animals, torches, clouds, birds, butterflies or fireflies. Residents pause and look around, and the collie searches for relocated sheep. Windows handles the marquee when it covers both scenery and desktop icons. |
-| **Move a desktop icon** | The clouds and their shadows shift with it, while buildings and landing spots make room. |
+| **Move a desktop icon** | Windows shows its native drag image. When you drop the icon, its lighting returns and the clouds, shadows, village layout and landing spots adjust to the new position. |
 | **Drag or right-click the pet** | Drag to reposition it or right-click to open Deskland settings. With click-through on, hold **Alt** to do either. |
 
 The **Desktop interaction** setting controls ordinary click effects. Marquee selection and saucer summoning still work when those effects are off.

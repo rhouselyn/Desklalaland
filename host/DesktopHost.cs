@@ -1134,6 +1134,7 @@ class WallpaperForm : Form
     readonly DesktopIconLight iconLight = new DesktopIconLight();
     readonly List<Native.RECT> glyphs = new List<Native.RECT>();
     uint[] lightColors = new uint[0];
+    string pendingIconLight;
     int layoutRevision, layoutCount;
     string layoutGeometry = "";
     DateTime nextMaskCheck;
@@ -1471,6 +1472,7 @@ class WallpaperForm : Form
     void EnsureZOrder()
     {
         if (!raised || zAnchor == IntPtr.Zero || !Native.IsWindow(zAnchor)) return;
+        if (page == "pastoral.html" && DesktopIconLight.DesktopHasCapture(reader.ListView)) return;
         bool fixedAny = false;
         if (Native.GetWindow(zAnchor, 2 /* GW_HWNDNEXT */) != Handle)
         {
@@ -1495,6 +1497,12 @@ class WallpaperForm : Form
     // ---------------------------------------------------------------- 读取桌面图标
     void ReceiveIconLight(string message)
     {
+        if (DesktopIconLight.DesktopHasCapture(reader.ListView))
+        {
+            pendingIconLight = message;
+            return;
+        }
+        pendingIconLight = null;
         string[] parts = message.Split('|');
         int rev;
         if (parts.Length != 3 || !int.TryParse(parts[1], out rev) || rev != layoutRevision) return;
@@ -1519,13 +1527,17 @@ class WallpaperForm : Form
 
     void PollIcons()
     {
+        if (page == "pastoral.html" && DesktopIconLight.DesktopHasCapture(reader.ListView))
+        {
+            iconLight.SetDesktopCapture(true);
+            return;
+        }
         EnsureZOrder();
         if (web.CoreWebView2 == null) return;
         bool visible;
         List<Native.RECT> rects = reader.Read(out visible);
-        if (rects == null) { iconLight.SetVisible(false); layoutGeometry = ""; return; }
+        if (rects == null) { iconLight.SetVisible(false); iconLight.SetDesktopCapture(false); layoutGeometry = ""; return; }
         iconLight.SetVisible(visible);
-        iconLight.RefreshPlacement();
         var sb = new StringBuilder();
         sb.Append("{\"t\":\"icons\",\"vis\":").Append(visible ? "true" : "false").Append(",\"r\":[");
         for (int i = 0; i < rects.Count; i++)
@@ -1546,6 +1558,10 @@ class WallpaperForm : Form
             else iconLight.Clear();
             nextMaskCheck = DateTime.UtcNow.AddSeconds(5);
         }
+        if (changed) pendingIconLight = null;
+        else if (pendingIconLight != null) ReceiveIconLight(pendingIconLight);
+        iconLight.SetDesktopCapture(false);
+        iconLight.RefreshPlacement();
         if (!changed) return;
         layoutGeometry = json;
         json = json.Insert(1, "\"rev\":" + (++layoutRevision) + ",");

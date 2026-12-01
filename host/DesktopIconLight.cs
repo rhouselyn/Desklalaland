@@ -143,6 +143,8 @@ sealed class DesktopIconLight : IDisposable
     DateTime retry;
     bool reported;
     bool visible = true;
+    bool desktopCapture;
+    bool CanShow { get { return visible && !desktopCapture; } }
     readonly WinEventProc placementEvent;
     IntPtr[] placementHooks;
     bool placementQueued,restoring,hiddenWithDesktop;
@@ -158,13 +160,20 @@ sealed class DesktopIconLight : IDisposable
             SetWinEventHook(3,3,IntPtr.Zero,placementEvent,0,0,0),
             SetWinEventHook(0x17,0x17,IntPtr.Zero,placementEvent,0,0,0),
             SetWinEventHook(0x20,0x20,IntPtr.Zero,placementEvent,0,0,0),
+            SetWinEventHook(8,8,IntPtr.Zero,placementEvent,shell,0,0), // EVENT_SYSTEM_CAPTURESTART
             SetWinEventHook(0x8002,0x8004,IntPtr.Zero,placementEvent,shell,0,0),
             shell==own?IntPtr.Zero:SetWinEventHook(0x8002,0x8004,IntPtr.Zero,placementEvent,own,0,0)
         };
     }
     void OnPlacementEvent(IntPtr hook,uint ev,IntPtr hwnd,int objectId,int childId,uint thread,uint time)
     {
-        if((!visible&&!hiddenWithDesktop)||restoring||placementQueued||entries.Count==0||list==IntPtr.Zero)return;
+        if(entries.Count==0||list==IntPtr.Zero)return;
+        if(ev==8)
+        {
+            if(DesktopHasCapture(list))SetDesktopCapture(true);
+            return;
+        }
+        if(desktopCapture||(!visible&&!hiddenWithDesktop)||restoring||placementQueued)return;
         if(ev>=0x8000)
         {
             if(objectId!=0)return;
@@ -190,12 +199,36 @@ sealed class DesktopIconLight : IDisposable
         if (visible == value) return;
         visible = value;
         hiddenWithDesktop=!value&&list!=IntPtr.Zero&&!Native.IsWindowVisible(list);
+        ApplyVisibility();
+    }
+    public void SetDesktopCapture(bool captured)
+    {
+        if (desktopCapture == captured) return;
+        desktopCapture = captured;
+        ApplyVisibility();
+    }
+    void ApplyVisibility()
+    {
+        bool show = CanShow;
         foreach (var e in entries) if (e.Window != null)
         {
-            if (value) e.Window.PrepareAt(e.Bounds, e.Color);
-            else Native.ShowWindow(e.Window.Handle, 0);
+            if (show) e.Window.PrepareAt(e.Bounds, e.Color);
+            else if (e.Window.IsHandleCreated) Native.ShowWindow(e.Window.Handle, 0);
         }
-        if(value)RestorePlacement(true);
+        if(show)RestorePlacement(true);
+    }
+    public static bool DesktopHasCapture(IntPtr list)
+    {
+        if (list == IntPtr.Zero) return false;
+        uint process;
+        uint thread = GetWindowThreadProcessId(list, out process);
+        var info = new GuiThreadInfo { Size = (uint)Marshal.SizeOf(typeof(GuiThreadInfo)) };
+        if (thread == 0 || !GetGUIThreadInfo(thread, ref info) || info.Capture == IntPtr.Zero) return false;
+        if (info.Capture == list) return true;
+        // Explorer transfers capture from the desktop list to its OLE drag window.
+        var name = new System.Text.StringBuilder(32);
+        GetClassName(info.Capture, name, name.Capacity);
+        return name.ToString() == "CLIPBRDWNDCLASS";
     }
     public void Clear()
     {
@@ -220,7 +253,7 @@ sealed class DesktopIconLight : IDisposable
     { RestorePlacement(false); }
     void RestorePlacement(bool force)
     {
-        if(!visible||restoring)return;
+        if(!CanShow||restoring)return;
         var patches=new List<Patch>();var handles=new HashSet<IntPtr>();
         foreach(var e in entries)if(e.Window!=null&&!e.Window.IsDisposed){patches.Add(e.Window);handles.Add(e.Window.Handle);}
         if(patches.Count==0)return;
@@ -298,7 +331,7 @@ sealed class DesktopIconLight : IDisposable
                 }
                 e.Bounds = new Rectangle((r.Right+r.Left-size)/2,r.Top,size,size);
                 e.Color = colors[i];
-                if (visible && e.Window != null && size > 0) e.Window.PaintAt(e.Bounds, colors[i]);
+                if (CanShow && e.Window != null && size > 0) e.Window.PaintAt(e.Bounds, colors[i]);
             }
         }
         catch (COMException ex)
@@ -336,7 +369,7 @@ sealed class DesktopIconLight : IDisposable
                 entry.Retry = DateTime.UtcNow.AddMinutes(1);
                 if (shape == null) return;
                 entry.Window = new Patch(parent, shape);
-                if (visible) entry.Window.PaintAt(entry.Bounds, entry.Color);
+                if (CanShow) entry.Window.PaintAt(entry.Bounds, entry.Color);
             }, null);
         });
     }
@@ -435,6 +468,14 @@ sealed class DesktopIconLight : IDisposable
     [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr obj);
     [DllImport("gdi32.dll")] static extern IntPtr SelectObject(IntPtr dc,IntPtr obj);
     [DllImport("gdi32.dll")] static extern IntPtr CreateDIBSection(IntPtr dc,ref BitmapInfo info,uint usage,out IntPtr bits,IntPtr section,uint offset);
+    [StructLayout(LayoutKind.Sequential)] struct GuiThreadInfo
+    {
+        public uint Size, Flags;
+        public IntPtr Active, Focus, Capture, MenuOwner, MoveSize, Caret;
+        public Native.RECT CaretBounds;
+    }
+    [DllImport("user32.dll")] static extern bool GetGUIThreadInfo(uint thread, ref GuiThreadInfo info);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr window, System.Text.StringBuilder name, int size);
     [StructLayout(LayoutKind.Sequential,Pack=1)] struct Blend { public byte Operation,Flags,Alpha,Format; }
     [DllImport("user32.dll",SetLastError=true)] static extern bool UpdateLayeredWindow(IntPtr h,IntPtr destination,ref Native.POINT at,ref Size size,IntPtr source,ref Native.POINT origin,uint key,ref Blend blend,uint flags);
     delegate void WinEventProc(IntPtr hook,uint ev,IntPtr hwnd,int objectId,int childId,uint thread,uint time);
