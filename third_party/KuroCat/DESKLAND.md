@@ -8,6 +8,7 @@ The Rust global input hooks, password guard, hit testing, topmost guard, MCP,
 Canvas animation engine and all eight built-in characters are reused.
 
 Integration changes:
+- The default desktop pet is Liang Sheng in a Suit, which shares the original Liang Sheng typing animation.
 - src/main.ts hosts only the pet canvas. Deskland owns the settings UI.
 - src-tauri/src/deskland.rs exchanges settings and counters over redirected
   stdio, and terminates the child when its host exits. Key events stay inside

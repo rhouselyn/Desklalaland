@@ -208,6 +208,7 @@ export const BUILTIN_WEB_CATS: CatSkinConfig[] = [
     spots: [],
   },
   { id: 'shush', name: '梁圣大胸肌', builtin: true, furColor: '#ffa971', eyeColorTop: '#17151b' },
+  { id: 'shush-suit', name: '西装梁圣', builtin: true, furColor: '#263e80', eyeColorTop: '#17151b' },
   {
     id: 'dafeiyu',
     name: '大肥鱼',

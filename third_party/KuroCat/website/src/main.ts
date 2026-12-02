@@ -212,7 +212,7 @@ function initPlayground(): void {
   const engine = new KuroCatEngine(canvas, { embedded: true });
   let currentLayout: KeyboardLayoutId = '65';
   let currentOrient: KeyboardOrientation = 'cat';
-  let currentSkinId = 'shush';
+  let currentSkinId = 'shush-suit';
   let autoDemoRunning = true;
   let autoDemoTimer: number | null = null;
 
@@ -224,7 +224,7 @@ function initPlayground(): void {
     statusPill.textContent = `${layoutText} · ${orientText}`;
   };
 
-  engine.setCatAppearance('shush', BUILTIN_WEB_CATS.find(cat => cat.id === 'shush'));
+  engine.setCatAppearance(currentSkinId, BUILTIN_WEB_CATS.find(cat => cat.id === currentSkinId));
   engine.setKeyboardConfig(currentLayout, currentOrient);
   engine.start();
   updateStatusPill();

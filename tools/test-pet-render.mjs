@@ -32,13 +32,24 @@ const motion = await new Promise((resolve, reject) => {
  socket.onerror = reject;
  socket.send(JSON.stringify({id:3,method:'Runtime.evaluate',params:{expression:`(async()=>{
    const ctx = document.getElementById('pet-canvas').getContext('2d');
-   const ellipse = ctx.ellipse, text = ctx.fillText, clear = ctx.clearRect;
+   const curve = ctx.bezierCurveTo, ellipse = ctx.ellipse, text = ctx.fillText, clear = ctx.clearRect;
    const tips = {}, legends = {}, pupils = [];
    const eyeHeights = [];
    const emit = (event,payload)=>window.__TAURI_INTERNALS__.invoke('plugin:event|emit',{event,payload});
    const wait = ms=>new Promise(resolve=>setTimeout(resolve,ms));
    let previousTip, chestCount=0;
    ctx.clearRect=function(...args){chestCount=0;return clear.apply(this,args);};
+   let suited = false;
+   ctx.bezierCurveTo = function(...args){
+     // The lowest point of the moving jacket panel touches the key.
+     if(suited && args[2]===-24 && args[4]===0){
+       const transform=ctx.getTransform();
+       const tip=transform.transformPoint(new DOMPoint(0,args[5]));
+       if(previousTip && transform.e<previousTip.root){tips.left=tip;tips.right=previousTip.tip;}
+       previousTip={root:transform.e,tip};
+     }
+     return curve.apply(this,args);
+   };
    ctx.ellipse = function(...args){
      if(args[2]===19 && args[3]===23){
        pupils.push(args[0]);
@@ -73,8 +84,9 @@ const motion = await new Promise((resolve, reject) => {
      const settings=await window.__TAURI_INTERNALS__.invoke('get_settings');
      const errors=[],returns=[];
      const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-     for(const [layout,orientation] of [['108','viewer'],['65','cat']]){
-       await emit('kuro-settings',{...settings,catBreed:'shush',keyboardLayout:layout,keyboardOrientation:orientation});
+     for(const breed of ['shush','shush-suit']) for(const [layout,orientation] of [['108','viewer'],['65','cat']]){
+       suited=breed==='shush-suit';
+       await emit('kuro-settings',{...settings,catBreed:breed,keyboardLayout:layout,keyboardOrientation:orientation});
        await wait(150);
        const resting={...tips};
        const mirrored=orientation==='cat';
@@ -95,7 +107,8 @@ const motion = await new Promise((resolve, reject) => {
        errors.push(distance(tips[pSide],legends.P));
        await emit('kuro-input',{kind:'keyUp',vk:80});await wait(650);
      }
-     await emit('kuro-settings',settings);
+     suited=false;
+     await emit('kuro-settings',{...settings,catBreed:'shush'});
      async function hoverAt(relX,relY,duration) {
        eyeHeights.length=0;
        const end=performance.now()+duration;
@@ -117,7 +130,7 @@ const motion = await new Promise((resolve, reject) => {
        nodPeriods:peaks.slice(1).map((p,i)=>p.time-peaks[i].time),
        idle:idle.at(-1).y,leftHead:leaves.at(-1).y,constantScale:nod.every(p=>p.scale===idle.at(-1).scale),
        headInFront:nod.filter(p=>p.y>idle.at(-1).y+2).every(p=>p.chestCount===2),gazeCenter,gazeStill};
-   } finally {ctx.ellipse=ellipse;ctx.fillText=text;ctx.clearRect=clear;}
+   } finally {ctx.bezierCurveTo=curve;ctx.ellipse=ellipse;ctx.fillText=text;ctx.clearRect=clear;}
  })()`,awaitPromise:true,returnByValue:true}}));
 });
 socket.close();

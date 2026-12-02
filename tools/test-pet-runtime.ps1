@@ -44,23 +44,26 @@ try {
     [PetProbeOutput]::Attach($child)
     $stderr=$child.StandardError.ReadToEndAsync()
     $ready=Read-Pet 'ready'
+    Send-Pet @{t='pause';v=$false}
+    $fresh=Read-Pet 'engine'
+    if($fresh.v.catBreed -ne 'shush-suit'){throw 'Fresh pet preferences must default to suited Liang Sheng'}
     $settings=@{x=$null;y=$null;scale=.65;alwaysOnTop=$true;clickThroughLocked=$true;showKeyBubbles=$true;soundEnabled=$false;autostart=$false;catBreed='dafeiyu';mcpEnabled=$false;mcpPort=27420;keyboardLayout='108';keyboardOrientation='viewer';privacyPasswordGuard=$true}
     Send-Pet @{t='settings';v=$settings;revision=1}
     $applied=Read-Pet 'applied'
-    if($applied.cats.Count -ne 8 -or $applied.v.catBreed -ne 'dafeiyu' -or $applied.v.keyboardLayout -ne '108' -or $applied.v.keyboardOrientation -ne 'viewer' -or $applied.revision -ne 1){throw 'Preferences did not apply'}
-    $settings.catBreed='shush'
+    if($applied.cats.Count -ne 9 -or $applied.v.catBreed -ne 'dafeiyu' -or $applied.v.keyboardLayout -ne '108' -or $applied.v.keyboardOrientation -ne 'viewer' -or $applied.revision -ne 1){throw 'Preferences did not apply'}
+    $settings.catBreed='shush-suit'
     Send-Pet @{t='settings';v=$settings;revision=2}
     $applied=Read-Pet 'applied'
-    if($applied.v.catBreed -ne 'shush'){throw 'Hush Typist selection failed'}
+    if($applied.v.catBreed -ne 'shush-suit'){throw 'Suited Liang Sheng selection failed'}
     & node.exe --experimental-websocket (Join-Path $PSScriptRoot 'test-pet-render.mjs') 9235
     if($LASTEXITCODE -ne 0){throw 'Native canvas render check failed'}
     $custom=$applied.cats | Where-Object id -eq 'siamese'
     $custom.id='qa-cat';$custom.name='QA cat';$custom.builtin=$false
     Send-Pet @{t='skin';v=$custom}
     do{$state=Read-Pet 'engine'}while($state.v.catBreed -ne 'qa-cat')
-    if($state.cats.Count -ne 9){throw 'Custom skin was not added'}
+    if($state.cats.Count -ne 10){throw 'Custom skin was not added'}
     Send-Pet @{t='deleteSkin';id='qa-cat'}
-    do{$state=Read-Pet 'engine'}while($state.cats.Count -ne 8)
+    do{$state=Read-Pet 'engine'}while($state.cats.Count -ne 9)
     $child.Refresh()
     $petWindow = $child.MainWindowHandle
     if(-not [PetProbeOutput]::IsWindowVisible($petWindow)){throw 'Pet must be visible before pausing'}
@@ -75,5 +78,5 @@ try {
     Send-Pet @{t='exit'}
     if(-not $child.WaitForExit(15000)){throw 'Pet did not exit with its host command'}
     if($child.ExitCode -ne 0){throw "Pet exit code $($child.ExitCode): $($stderr.Result)"}
-    Write-Output 'PASS: real renderer startup, eight roles, scale/layout/direction, password guard settings, custom skin add/delete, pause/resume and clean shutdown'
+    Write-Output 'PASS: real renderer startup, nine roles, scale/layout/direction, password guard settings, custom skin add/delete, pause/resume and clean shutdown'
 }finally{if(-not $child.HasExited){$child.Kill()};$child.Dispose()}

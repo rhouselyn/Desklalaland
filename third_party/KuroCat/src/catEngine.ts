@@ -14,7 +14,7 @@ import { DaFeiYuRenderer, type DaFeiYuLayout } from './dafeiyuRenderer';
 
 export const LOGICAL_W = 420;
 export const LOGICAL_H = 440;
-export type CatBreed = 'black' | 'ragdoll' | 'dafeiyu' | 'shush';
+export type CatBreed = 'black' | 'ragdoll' | 'dafeiyu' | 'shush' | 'shush-suit';
 export type KeyboardOrientation = 'cat' | 'viewer';
 
 interface Vec2 {
@@ -173,9 +173,11 @@ export class KuroCatEngine {
     }
   }
 
+  private get isShush() { return this.catBreed === 'shush' || this.catBreed === 'shush-suit'; }
+
   public setCatAppearance(breedId: string, skin?: CatSkinConfig | null): void {
     if (breedId !== this.catBreed) this.chestStrikes = {left:null,right:null};
-    if (breedId === 'dafeiyu' || breedId === 'shush') {
+    if (breedId === 'dafeiyu' || breedId === 'shush' || breedId === 'shush-suit') {
       this.catBreed = breedId;
       this.customSkin = null;
     } else if ((breedId === 'black' || breedId === 'ragdoll') && (!skin || skin.builtin)) {
@@ -512,7 +514,7 @@ export class KuroCatEngine {
     let targetPoint = this.getKeyWorldCenter(spec);
     let chosen: PawState;
 
-    const activelyMousing = this.catBreed !== 'shush' && (this.mouseLeftDown || this.mouseRightDown || now - this.lastMouseMoveAt < 320);
+    const activelyMousing = !this.isShush && (this.mouseLeftDown || this.mouseRightDown || now - this.lastMouseMoveAt < 320);
     const splitCol =
       this.keyboardLayout === '108'
         ? isCatFacing
@@ -544,7 +546,7 @@ export class KuroCatEngine {
       chosen = this.rightPaw;
     }
 
-    if (this.catBreed === 'shush') {
+    if (this.isShush) {
       this.chestStrikes[chosen.side] = {...targetPoint, vk, at:now, released:Infinity};
       if (this.showKeyBubbles) {
         const label = formatBubbleForVk(vk, spec);
@@ -610,7 +612,7 @@ export class KuroCatEngine {
   }
 
   public onGlobalMouseMove(nx: number, ny: number): void {
-    if (this.catBreed === 'shush') return;
+    if (this.isShush) return;
     const now = performance.now();
     this.lastMouseNX = nx;
     this.mouseTargetOffsetX = (nx - 0.5) * (this.catBreed === 'dafeiyu' ? 14 : 28);
@@ -677,7 +679,7 @@ export class KuroCatEngine {
   }
 
   public onMouseDown(button: string): void {
-    if (this.catBreed === 'shush') return;
+    if (this.isShush) return;
     const now = performance.now();
     if (button === 'left') {
       this.mouseLeftDown = true;
@@ -701,14 +703,14 @@ export class KuroCatEngine {
   }
 
   public onMouseUp(button: string): void {
-    if (this.catBreed === 'shush') return;
+    if (this.isShush) return;
     if (button === 'left') this.mouseLeftDown = false;
     else if (button === 'right') this.mouseRightDown = false;
     else if (button === 'middle') this.mouseMiddleDown = false;
   }
 
   public onMouseWheel(): void {
-    if (this.catBreed === 'shush') return;
+    if (this.isShush) return;
     const now = performance.now();
     this.mouseScrollFlash = 1;
     this.lastMouseMoveAt = now;
@@ -1104,7 +1106,7 @@ export class KuroCatEngine {
       ctx.scale(uniformScale, uniformScale);
     }
 
-    if (this.catBreed === 'shush') {
+    if (this.isShush) {
       const scale = 0.25;
       const x = this.kbCenterX - 627 * scale;
       const y = this.kbCenterY - this.kbHeight / 2 - 1110 * scale;
@@ -1124,13 +1126,14 @@ export class KuroCatEngine {
       const radius = Math.max(65, Math.hypot(dx, dy));
       const gazeX = hovering ? 0 : dx / radius;
       const gazeY = hovering ? 0 : dy / radius;
-      drawShushBody(ctx, x, y, scale, gazeX, gazeY, this.shushNod);
+      const suited = this.catBreed === 'shush-suit';
+      drawShushBody(ctx, x, y, scale, gazeX, gazeY, this.shushNod, suited);
       this.drawKeyboard(ctx);
       const now = performance.now();
-      drawChest(ctx, 'right', x, y, scale, this.chestStrikes.right, now);
-      drawChest(ctx, 'left', x, y, scale, this.chestStrikes.left, now);
+      drawChest(ctx, 'right', x, y, scale, this.chestStrikes.right, now, suited);
+      drawChest(ctx, 'left', x, y, scale, this.chestStrikes.left, now, suited);
       if (this.shushNod > 0) drawShushHead(ctx, x, y, scale, gazeX, gazeY, this.shushNod);
-      drawShushArm(ctx, x, y, scale, this.shushNod > 0);
+      drawShushArm(ctx, x, y, scale, this.shushNod > 0, suited);
       if (this.showKeyBubbles && !this.privacyMode) this.drawKeyBubbles(ctx);
       ctx.restore();
       return;

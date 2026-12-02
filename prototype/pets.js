@@ -1,5 +1,5 @@
 'use strict';
-const petDefaults={engine:47,enabled:1,breed:'shush',scale:53,badges:1,through:1,topmost:1,x:-99999,y:-99999,layout:'65',orientation:'cat',sound:0,privacy:1,mcp:0,paused:0};
+const petDefaults={engine:47,enabled:1,breed:'shush-suit',scale:53,badges:1,through:1,topmost:1,x:-99999,y:-99999,layout:'65',orientation:'cat',sound:0,privacy:1,mcp:0,paused:0};
 let petState={v:{...petDefaults},running:false,total:0,kpm:0,cats:null,error:''};
 let desklandSection='themes',petCardSignature='';
 const escapePet=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -36,7 +36,7 @@ function updatePetControls(){
   for(const el of document.querySelectorAll('[data-pet-breed]')){const chosen=el.dataset.petBreed===v.breed;el.classList.toggle('selected',chosen);el.setAttribute('aria-pressed',String(chosen));el.querySelector('small').textContent=t(chosen?'petChosen':'petChoose');}
   document.getElementById('petStatus').textContent=!host?t('petBrowser'):petState.error?t('petError'):v.enabled!==1?t('petOff'):v.paused===1?t('petPaused'):petState.running?t('petRunning'):t('petStarting');
   document.getElementById('petStats').textContent=t('petStats',{total:petState.total,kpm:petState.kpm});
-  for(const name of ['petDemo','petPosition','petEditSkin','petSaveSkin','petDeleteSkin']){const el=document.getElementById(name);if(el)el.disabled=!!host&&!petState.running||name==='petEditSkin'&&['dafeiyu','shush'].includes(v.breed);}
+  for(const name of ['petDemo','petPosition','petEditSkin','petSaveSkin','petDeleteSkin']){const el=document.getElementById(name);if(el)el.disabled=!!host&&!petState.running||name==='petEditSkin'&&['dafeiyu','shush','shush-suit'].includes(v.breed);}
 }
 function receivePet(message){petState={...petState,...message,v:{...petDefaults,...message.v}};renderPetCards();updatePetControls();}
 function setPet(key,value){petState.v[key]=value;updatePetControls();send({t:'petSet',key,value});}

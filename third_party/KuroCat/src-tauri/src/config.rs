@@ -2,8 +2,8 @@ use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::PathBuf;
 
-fn default_cat_breed() -> String {
-    "shush".to_string()
+pub fn default_cat_breed() -> String {
+    "shush-suit".to_string()
 }
 
 fn default_mcp_enabled() -> bool {

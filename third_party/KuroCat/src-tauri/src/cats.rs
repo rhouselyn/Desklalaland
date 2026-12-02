@@ -422,6 +422,14 @@ pub fn builtin_cats() -> Vec<CatSkinConfig> {
             ..Default::default()
         },
         CatSkinConfig {
+            id: "shush-suit".into(),
+            name: "西装梁圣".into(),
+            builtin: true,
+            fur_color: "#263e80".into(),
+            eye_color_top: "#17151b".into(),
+            ..Default::default()
+        },
+        CatSkinConfig {
             id: "dafeiyu".to_string(),
             name: "大肥鱼".to_string(),
             emoji: Some("🐳".to_string()),

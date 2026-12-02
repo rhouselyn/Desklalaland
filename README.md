@@ -4,7 +4,7 @@
 
 草原人家是随 Windows 桌面图标变化的动态壁纸。边牧带羊群出门，村民在院子里忙活，天黑后有人点起火炬。点一下草地能召来鸟群或流星，拖一个空框还能招来飞碟。独立桌宠会跟着你的键鼠动作，切换壁纸后也能继续陪你。
 
-[光色对比](#从黎明到深夜) · [鼠标怎么玩](#鼠标怎么玩) · [草原人家](#草原人家) · [演示视频](#演示视频) · [桌宠 · 梁圣大胸肌](#桌宠) · [鼠标尾影](#鼠标尾影) · [下载与运行](#下载与运行) · [English](#english)
+[光色对比](#从黎明到深夜) · [鼠标怎么玩](#鼠标怎么玩) · [草原人家](#草原人家) · [演示视频](#演示视频) · [桌宠 · 西装梁圣](#桌宠) · [鼠标尾影](#鼠标尾影) · [下载与运行](#下载与运行) · [English](#english)
 
 ![青绿上午的草原人家。村民、牛群、边牧与羊群、屋檐小鸟、鸽群、候鸟、飞碟与怪圈同框。示例图标沿左侧和右上角排列。](docs/images/pastoral-desktop-day.webp)
 
@@ -80,9 +80,17 @@
 
 ## 桌宠
 
+### 西装梁圣
+
+**新安装默认使用西装梁圣。** 蓝西装配白衬衫，食指抵在唇边。左右胸肌带着衣料伸向实际键位，松键后各自回弹。眼睛会跟着光标，鼠标悬停在角色身上时，他会点头。
+
+![西装梁圣待机与打字对照。左边是待机姿势，右边用左右胸肌同时压住 A 和 P。](docs/images/liang-sheng-suit.webp)
+
+**西装版演示（约 9 秒）**。先演示同时按住 A 和 P、依次松开与连续打字，再演示鼠标跟随和悬停点头。 [播放 MP4](https://rhouselyn.github.io/Desklalaland/docs/videos/liang-sheng-suit.mp4) · [GitHub 文件](docs/videos/liang-sheng-suit.mp4)
+
 ### 梁圣大胸肌
 
-**新安装默认就是梁圣大胸肌。** 他的眼珠跟着光标移动，食指一直抵在唇边，双手保持不动。打字时，两侧壮硕胸肌像软弹簧一样 Q 弹地伸向真实键位，用乳头压下键帽再颤弹回位。试试同时按住 **A** 和 **P**，松开 A 后，负责 A 的胸肌会先弹回；只要 P 还按着，另一侧就继续压键。切换键盘布局或朝向，落点也会跟着变。
+他的眼珠跟着光标移动，食指一直抵在唇边，双手保持不动。打字时，两侧壮硕胸肌像软弹簧一样 Q 弹地伸向真实键位，用乳头压下键帽再颤弹回位。试试同时按住 **A** 和 **P**，松开 A 后，负责 A 的胸肌会先弹回；只要 P 还按着，另一侧就继续压键。切换键盘布局或朝向，落点也会跟着变。
 
 ![梁圣大胸肌实机对照。左图为待机姿势，右图为同时按住 A 和 P，两侧 Q 弹胸肌各压一键。](docs/images/hush-typist.webp)
 
@@ -195,13 +203,23 @@ The default uses a **17:29** fixed clock, a city-level Shenzhen reference locati
 
 ### Desktop pet
 
-**Liang Sheng Big Pecs is the default companion on new installs.** His eyes follow the cursor while his finger stays against his lips and both hands remain still. When you type, his oversized pecs squash, stretch and bounce toward the real key positions, pressing the keycaps with their nipples before springing back. Hold **A** and **P** together, then release A to watch one pec rebound while the other keeps P held. Both keyboard layouts and orientations use their actual key positions.
+#### Liang Sheng in a Suit
+
+**Liang Sheng in a Suit is the default companion on new installs.** He wears a blue suit and white shirt, with one finger held to his lips. His pecs stretch the jacket fabric as they reach for the actual keys, then rebound independently when you let go. His eyes track the cursor and he nods when you hover over him.
+
+![Liang Sheng in a Suit at rest on the left and holding A and P with both pecs on the right](docs/images/liang-sheng-suit.webp)
+
+**Suit demo (about 9 seconds).** Watch him hold A and P together, release them one at a time, type a sequence, follow the cursor and nod on hover. [Play MP4](https://rhouselyn.github.io/Desklalaland/docs/videos/liang-sheng-suit.mp4) · [GitHub file](docs/videos/liang-sheng-suit.mp4)
+
+#### Liang Sheng Big Pecs
+
+His eyes follow the cursor while his finger stays against his lips and both hands remain still. When you type, his oversized pecs squash, stretch and bounce toward the real key positions, pressing the keycaps with their nipples before springing back. Hold **A** and **P** together, then release A to watch one pec rebound while the other keeps P held. Both keyboard layouts and orientations use their actual key positions.
 
 ![Liang Sheng Big Pecs at rest on the left and holding A and P with two springy pecs on the right](docs/images/hush-typist.webp)
 
 **Demo (about 9 seconds).** Keyboard actions come first: A and P together, independent rebounds and continuous typing. Mouse tracking and hover nodding follow. Nodding now takes about 0.8 seconds per cycle. [Play MP4](https://rhouselyn.github.io/Desklalaland/docs/videos/liang-sheng-big-pecs.mp4) · [GitHub file](docs/videos/liang-sheng-big-pecs.mp4)
 
-Other companions include **Black Cat, Ragdoll, Orange Tabby, Calico, Tuxedo, Siamese and BigFish**. They react to typing and mouse movement, doze when idle, close their eyes when petted and enter hunting mode when you shake the mouse quickly. Liang Sheng Big Pecs starts silent, click-through and at 53% size.
+Other companions include **Black Cat, Ragdoll, Orange Tabby, Calico, Tuxedo, Siamese and BigFish**. They react to typing and mouse movement, doze when idle, close their eyes when petted and enter hunting mode when you shake the mouse quickly. The default companion starts silent, click-through and at 53% size.
 
 ![Seven built-in pet characters rendered by the desklalaland pet previews](docs/images/desktop-pets.webp)
 

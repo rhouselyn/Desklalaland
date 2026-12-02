@@ -14,7 +14,7 @@ mod win7_layered;
 const WIN7_OFFSCREEN_PARK_POS: i32 = -16000;
 
 use cats::{all_cats, cat_exists, cats_path, sanitize_cat_id, CatSkinConfig};
-use config::{
+use config::{default_cat_breed,
     config_path, load_settings, normalize_keyboard_layout, normalize_keyboard_orientation,
     save_settings, AppSettings,
 };
@@ -227,7 +227,7 @@ fn update_settings(app: AppHandle, state: State<'_, AppState>, mut patch: AppSet
     patch.cat_breed = if cat_exists(&clean_breed) {
         clean_breed
     } else {
-        "shush".to_string()
+        default_cat_breed()
     };
     if patch.mcp_port == 0 {
         patch.mcp_port = 27420;
@@ -342,7 +342,7 @@ pub fn apply_breed_and_save(app: &AppHandle, breed: &str) {
     let normalized = if cat_exists(&clean) {
         clean
     } else {
-        "shush".to_string()
+        default_cat_breed()
     };
     let state = app.state::<AppState>();
     let updated = {

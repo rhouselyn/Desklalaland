@@ -8,5 +8,5 @@ catAudio.setEnabled(false);
   for(const canvas of root.querySelectorAll('canvas')){cache.get(canvas)?.dispose();cache.delete(canvas);}
 },draw(canvas:HTMLCanvasElement,id:string,skin:any){
   let engine=cache.get(canvas);if(!engine){engine=new KuroCatEngine(canvas,{embedded:true});cache.set(canvas,engine);}
-  engine.resize();engine.setCatAppearance(id,skin);engine.onAfterRender=()=>{if(id!=='shush'||shushAtlas().complete)engine!.stop();};engine.start();
+  engine.resize();engine.setCatAppearance(id,skin);engine.onAfterRender=()=>{if((id!=='shush'&&id!=='shush-suit')||shushAtlas().complete)engine!.stop();};engine.start();
 }};

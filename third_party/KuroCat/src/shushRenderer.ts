@@ -93,17 +93,62 @@ export function drawShushHead(ctx: CanvasRenderingContext2D, x: number, y: numbe
   ctx.restore();
 }
 
-export function drawShushBody(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number, gazeX: number, gazeY: number, nod: number) {
+// Composite the tailored jacket and sleeve once in the original sprite coordinates.
+let suitAtlas: HTMLCanvasElement | undefined;
+function dressedAtlas(image: HTMLImageElement) {
+  if (suitAtlas) return suitAtlas;
+  const canvas = document.createElement('canvas');
+  canvas.width = image.width;
+  canvas.height = image.height;
+  const ctx = canvas.getContext('2d')!;
+  const ink = '#171b30';
+  function panel(path: string, color: string, edge = ink) {
+    const shape = new Path2D(path);
+    ctx.fillStyle = color;
+    ctx.fill(shape);
+    ctx.strokeStyle = edge;
+    ctx.lineWidth = 2.8;
+    ctx.lineJoin = 'round';
+    ctx.stroke(shape);
+  }
+  panel('M231 419 Q182 423 148 440 Q130 450 124 486 L101 571 L497 573 L526 572 Q514 501 491 450 Q479 431 394 414 Z', '#213778');
+  panel('M255 424 L379 417 L399 453 L339 574 L272 574 L231 456 Z', '#edf1fc');
+  panel('M313 447 L329 462 L317 573 L310 573 Z', '#d4dded', '#c5cede');
+  panel('M245 419 L309 444 L281 470 L248 443 Z M375 416 L320 444 L344 465 L385 435 Z', '#ffffff', '#9baac4');
+  panel('M224 423 L246 416 L308 574 L281 558 L209 477 L224 461 L201 456 Z M395 414 L420 428 L444 451 L418 460 L430 471 L336 574 L370 461 Z', '#304c98');
+  panel('M453 506 L489 499 L488 506 L451 514 Z', '#182d63');
+  ctx.save();
+  ctx.clip(shushHeadLayers().head);
+  ctx.drawImage(image, 0, 0);
+  ctx.restore();
+
+  // The sprite stores the raised hand and forearm on a separate row.
+  ctx.save();
+  ctx.translate(0, 576);
+  ctx.save();
+  ctx.clip(new Path2D('M124 57 L149 22 L164 2 Q190 -6 218 0 L238 17 L236 48 L209 71 L167 96 L146 94 Z'));
+  ctx.drawImage(image, 0, -576);
+  ctx.restore();
+  panel('M120 68 L141 49 L163 77 L145 101 Z', '#f5f7fc');
+  panel('M12 105 Q21 75 60 71 Q93 66 127 55 L151 89 Q118 128 73 155 Q39 174 18 163 Q2 148 12 105 Z', '#294387');
+  panel('M17 145 Q68 138 134 83 Q101 128 69 148 Q38 169 19 158 Z', '#1b3069', '#1b3069');
+  ctx.restore();
+  suitAtlas = canvas;
+  return canvas;
+}
+
+export function drawShushBody(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number, gazeX: number, gazeY: number, nod: number, suited: boolean) {
   const image = shushAtlas();
   if (!image.naturalWidth) return;
+  const sprite = suited ? dressedAtlas(image) : image;
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale, scale);
   // Expose the torso underneath when a muscle stretches away from its resting pose.
   const ribShade = ctx.createLinearGradient(690, 970, 910, 1065);
-  ribShade.addColorStop(0, '#f6a775');
-  ribShade.addColorStop(0.72, '#e39668');
-  ribShade.addColorStop(1, '#c47e57');
+  ribShade.addColorStop(0, suited ? '#dce4f3' : '#f6a775');
+  ribShade.addColorStop(0.72, suited ? '#bbc8df' : '#e39668');
+  ribShade.addColorStop(1, suited ? '#243974' : '#c47e57');
   ctx.fillStyle = ribShade;
   ctx.beginPath();
   ctx.moveTo(432, 1020);
@@ -117,9 +162,9 @@ export function drawShushBody(ctx: CanvasRenderingContext2D, x: number, y: numbe
   if (nod > 0) {
     ctx.scale(2, 2);
     ctx.clip(shushHeadLayers().torso, 'evenodd');
-    ctx.drawImage(image, 0, 0, 627, 574, 0, 0, 627, 574);
+    ctx.drawImage(sprite, 0, 0, 627, 574, 0, 0, 627, 574);
   } else {
-    ctx.drawImage(image, 0, 0, 627, 574, 0, 0, 1254, 1148);
+    ctx.drawImage(sprite, 0, 0, 627, 574, 0, 0, 1254, 1148);
     eye(ctx, 366, 566, 183, gazeX, gazeY);
     eye(ctx, 662, 527, 192, gazeX, gazeY);
   }
@@ -129,7 +174,7 @@ export function drawShushBody(ctx: CanvasRenderingContext2D, x: number, y: numbe
 // Draw both muscles from the same silhouette. The local +Y axis always points
 // from the upper chest to the contact point, so sideways reaches cannot shear
 // the contour or leave the underside lighting behind on the torso.
-export function drawChest(ctx: CanvasRenderingContext2D, side: 'left'|'right', x: number, y: number, scale: number, strike: ChestStrike | null, now: number) {
+export function drawChest(ctx: CanvasRenderingContext2D, side: 'left'|'right', x: number, y: number, scale: number, strike: ChestStrike | null, now: number, suited: boolean) {
   const left = side === 'left';
   const rootX = left ? 527 : 749;
   const rootY = 936;
@@ -149,13 +194,46 @@ export function drawChest(ctx: CanvasRenderingContext2D, side: 'left'|'right', x
   ctx.scale(scale, scale);
   ctx.rotate(-Math.atan2(dx, dy));
   ctx.beginPath();
+  const hem = length - (suited ? 0 : 12);
   ctx.moveTo(-width * .63, 0);
   ctx.bezierCurveTo(-width * 1.23, length * .15, -width, length * .67, -width * .62, length - 43);
-  ctx.bezierCurveTo(-width * .36, length - 16, -24, length - 12, 0, length - 12);
+  ctx.bezierCurveTo(-width * .36, length - 16, -24, length - 12, 0, hem);
   ctx.bezierCurveTo(width * .43, length - 12, width, length * .70, width, length * .38);
   ctx.bezierCurveTo(width, length * .10, width * .67, -18, width * .29, -19);
   ctx.bezierCurveTo(0, -26, -width * .41, -22, -width * .63, 0);
   ctx.closePath();
+  if (suited) {
+    // Keep the lapel and its crease attached as the fabric reaches for a key.
+    ctx.save();
+    ctx.fillStyle = '#f1f4fc';
+    ctx.fill();
+    ctx.strokeStyle = '#23304d';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.clip();
+    if (left) ctx.scale(-1, 1);
+    const cloth = ctx.createLinearGradient(-width, 0, width, length);
+    cloth.addColorStop(0, '#4963ac');
+    cloth.addColorStop(.55, '#2c4588');
+    cloth.addColorStop(1, '#192c60');
+    ctx.fillStyle = cloth;
+    ctx.beginPath();
+    ctx.moveTo(-width * .28, -32);
+    ctx.lineTo(width * .18, length * .32);
+    ctx.lineTo(width * .04, length * .36);
+    ctx.lineTo(width * .28, length * .43);
+    ctx.lineTo(-width * .25, length);
+    ctx.lineTo(width * 1.3, length);
+    ctx.lineTo(width * 1.3, -32);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#23386e';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.restore();
+    ctx.restore();
+    return;
+  }
   const volume = ctx.createLinearGradient(-width, 0, width * .9, length * .54);
   volume.addColorStop(0, '#ffd0a0');
   volume.addColorStop(.44, '#ffb683');
@@ -181,7 +259,7 @@ export function drawChest(ctx: CanvasRenderingContext2D, side: 'left'|'right', x
   ctx.restore();
   ctx.beginPath();
   ctx.moveTo(-width * .97, length * .43);
-  ctx.bezierCurveTo(-width * .85, length * .83, -width * .32, length - 12, 0, length - 12);
+  ctx.bezierCurveTo(-width * .85, length * .83, -width * .32, length - 12, 0, hem);
   ctx.bezierCurveTo(width * .48, length - 12, width * .99, length * .66, width, length * .38);
   ctx.strokeStyle = '#271811';
   ctx.lineWidth = 5;
@@ -198,7 +276,7 @@ export function drawChest(ctx: CanvasRenderingContext2D, side: 'left'|'right', x
   ctx.restore();
 }
 
-export function drawShushArm(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number, nodding: boolean) {
+export function drawShushArm(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number, nodding: boolean, suited: boolean) {
   const image = shushAtlas();
   if (!image.naturalWidth) return;
   if (nodding) {
@@ -209,5 +287,5 @@ export function drawShushArm(ctx: CanvasRenderingContext2D, x: number, y: number
     ctx.drawImage(image, 0, 0, 627, 574, 0, 0, 627, 574);
     ctx.restore();
   }
-  ctx.drawImage(image, 0, 576, 236, 172, x + 178 * scale, y + 844 * scale, 472 * scale, 344 * scale);
+  ctx.drawImage(suited ? dressedAtlas(image) : image, 0, 576, 236, 172, x + 178 * scale, y + 844 * scale, 472 * scale, 344 * scale);
 }
