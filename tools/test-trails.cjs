@@ -29,3 +29,18 @@ const forward=run(Array.from({length:30},(_,i)=>({x:40+i*20,y:0}))),reverse=run(
 assert.equal(forward.x,reverse.x,'later cursor movement cannot pull an existing stamp');assert.equal(forward.y,reverse.y);assert.equal(forward.x,outside.x,'glide continues after leaving the preview');assert(forward.vx<5,'drag slows the stamp within a short time');
 const glide={x:0,y:0,vx:350,vy:0},distances=[];for(let i=0;i<6;i++){const x=glide.x;core.glide(glide,100);distances.push(glide.x-x);}assert(distances.every((d,i)=>i===0||d<distances[i-1]),'successive glide distances shrink');assert(glide.x<44&&glide.x>40,'total drift is bounded');
 console.log('PASS: 60Hz emission, static frames, independent inertia, shrinking speed, bounded drift and pointer-leave glide');
+
+const pacer=new core.FramePacer();let time=0,draws=0;
+const drive=(ms,gap,cost)=>{const end=time+ms;for(;time<end;time+=gap)if(pacer.ready(time)){draws++;pacer.record(time,cost);}};
+drive(1000,1000/144,2);assert.equal(pacer.frameRate,60);assert(draws>=59&&draws<=61,'high-refresh displays never exceed 60 composites/s');
+drive(1800,50,36);assert(pacer.frameRate<=20,'sustained slow rendering and timer stalls lower the composition rate');
+const reduced=pacer.frameRate;drive(500,1000/60,2);assert.equal(pacer.frameRate,reduced,'brief recovery cannot cause frame-rate oscillation');
+drive(18000,1000/60,2);assert.equal(pacer.frameRate,60,'sustained headroom gradually restores 60fps');
+time+=1000;drive(200,1000/60,2);assert.equal(pacer.frameRate,60,'an idle gap does not count as sustained overload');
+const slowPlayback=new core.Playback([90,90]),slowPacer=new core.FramePacer();let renderCount=0;
+slowPlayback.step(0,{x:0,y:0},v);
+for(let i=1;i<=180;i++){const now=i*1000/60;slowPlayback.step(now,{x:i*4,y:0},v);if(slowPacer.ready(now)){renderCount++;slowPacer.record(now,40);}}
+assert.equal(slowPlayback.stamps.length,180,'lower composition rate retains the requested 60 emissions/s');
+assert(renderCount<120,'overload actually skips composites instead of queuing catch-up frames');
+slowPlayback.step(6100,null,v);assert.equal(slowPlayback.stamps.length,0,'expiry still follows elapsed time under reduced rendering');
+console.log('PASS: 144Hz cap, measured overload backoff, recovery hysteresis, independent emissions and real-time expiry');

@@ -11,7 +11,6 @@ sealed class DesktopTaskbar : IDisposable
     readonly AutoResetEvent changed = new AutoResetEvent(false);
     volatile bool enabled, stopping;
     Thread worker;
-    public string Error;
 
     public void SetEnabled(bool value)
     {
@@ -32,26 +31,31 @@ sealed class DesktopTaskbar : IDisposable
         CoInitializeEx(IntPtr.Zero, 0);
         ITaskbarAppearanceService service = null;
         var classic = new HashSet<IntPtr>();
+        var windows = new List<IntPtr>();
+        IntPtr taskbar = IntPtr.Zero;
         uint explorer = 0;
+        bool retrying = false;
         try
         {
             while (!stopping)
             {
+                int delay = 1000;
                 try
                 {
                     if (!enabled)
                     {
                         Restore(ref service, classic);
+                        taskbar = IntPtr.Zero;
                         explorer = 0;
+                        retrying = false;
                     }
                     else
                     {
                         IntPtr main = FindWindow("Shell_TrayWnd", null);
                         uint pid;
-                        GetWindowThreadProcessId(main, out pid);
-                        if (main != IntPtr.Zero)
+                        if (main != IntPtr.Zero && GetWindowThreadProcessId(main, out pid) != 0)
                         {
-                            if (pid != explorer)
+                            if (main != taskbar || pid != explorer)
                             {
                                 Restore(ref service, classic);
                                 bool xaml = false;
@@ -68,39 +72,51 @@ sealed class DesktopTaskbar : IDisposable
                                     // Register recovery before changing anything, including if the host crashes.
                                     service.RestoreAllTaskbarsToDefaultWhenProcessDies((uint)Process.GetCurrentProcess().Id);
                                 }
+                                taskbar = main;
                                 explorer = pid;
                             }
                             if (enabled && !stopping)
+                            {
+                                windows.Clear();
                                 EnumWindows(delegate(IntPtr h, IntPtr p) {
+                                    uint owner;
+                                    if (GetWindowThreadProcessId(h, out owner) == 0 || owner != pid) return true;
                                     var name = new StringBuilder(128);
                                     GetClassName(h, name, name.Capacity);
                                     if (name.ToString() == "Shell_TrayWnd" || name.ToString() == "Shell_SecondaryTrayWnd")
-                                    {
-                                        if (service != null)
-                                        {
-                                            service.SetTaskbarAppearance(h, 1, 0); // SolidColor, alpha zero
-                                            service.SetTaskbarBorderVisibility(h, false);
-                                        }
-                                        else
-                                        {
-                                            SetAccent(h, 2);
-                                            classic.Add(h);
-                                        }
-                                    }
+                                        windows.Add(h);
                                     return true;
                                 }, IntPtr.Zero);
+                                // Keep COM failures on the managed side of the EnumWindows callback.
+                                foreach (IntPtr h in windows)
+                                {
+                                    if (!enabled || stopping) break;
+                                    if (service != null)
+                                    {
+                                        service.SetTaskbarAppearance(h, 1, 0); // SolidColor, alpha zero
+                                        service.SetTaskbarBorderVisibility(h, false);
+                                    }
+                                    else
+                                    {
+                                        SetAccent(h, 2);
+                                        classic.Add(h);
+                                    }
+                                }
+                                if (windows.Count > 0) retrying = false;
+                            }
                         }
                     }
                 }
                 catch (Exception ex)
                 {
-                    enabled = false;
+                    if (!retrying) Log.Write("透明任务栏应用失败，将重试：" + ex);
+                    retrying = true;
                     Restore(ref service, classic);
+                    taskbar = IntPtr.Zero;
                     explorer = 0;
-                    Interlocked.Exchange(ref Error, ex.Message);
-                    Log.Write("透明任务栏：" + ex);
+                    delay = 5000;
                 }
-                changed.WaitOne(enabled ? 1000 : Timeout.Infinite);
+                changed.WaitOne(enabled ? delay : Timeout.Infinite);
             }
         }
         finally { Restore(ref service, classic); CoUninitialize(); }

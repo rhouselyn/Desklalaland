@@ -837,7 +837,7 @@ function preparePastoral(now,dt){if(!pastoralScene)pastoralScene=createPastoralS
 
 // 与草地着色器使用相同的光带坐标，图标只需每半秒采样一次。
 let hadMeteorLight=false,lastIconLightAt=-Infinity,lastLightMessage=null,iconLayoutRevision=0;
-function iconTint(x,y,aurora,paint){
+function iconTint(x,y,aurora,paint,meteorLight=true){
   let glow=[0,0,0];
   if(aurora){
     const a=aurora,w=cv.width/cv._scale,h=cv.height/cv._scale;
@@ -854,22 +854,22 @@ function iconTint(x,y,aurora,paint){
   }
   const peak=Math.max(...glow),alpha=.12+.18*paint.night+.14*paint.rake+.18*peak;
   const rgb=paint.cloudBody.map((c,i)=>Math.round(255*Math.min(1,c*(1-.48*paint.night)*(1-peak)+glow[i])));
-  const trail=pastoralScene.meteorAt(x,y);
+  const trail=meteorLight?pastoralScene.meteorAt(x,y):null;
   const intensity=trail?Math.max(...trail):0;
   if(intensity<=0)return [...rgb,Math.round(255*alpha)];
-  // Compose the meteor over the ambient tint, then send the host one RGBA overlay.
+  // Previews and shares keep the meteor flash without refreshing native mask windows.
   const flash=.76*intensity,combined=flash+alpha*(1-flash);
   return [...rgb.map((v,i)=>Math.round((255*trail[i]/intensity*flash+v*alpha*(1-flash))/combined)),Math.round(255*combined)];
 }
 function updateIconLight(now,aurora){
-  const active=pastoralScene.meteorActive;
+  const native=WALL&&!PREVIEW,active=!native&&pastoralScene.meteorActive;
   if(active===hadMeteorLight && now>=lastIconLightAt && now-lastIconLightAt<(active?80:500))return;
   hadMeteorLight=active;
   lastIconLightAt=now;
-  const native=WALL&&!PREVIEW,host=native&&window.chrome?.webview;
+  const host=native&&window.chrome?.webview;
   const colors=[];
   for(let i=0;i<icons.length;i++){
-    const ic=icons[i],tint=P.iconLighting?iconTint(ic.x+ic.w/2,ic.y+ic.h*.3,aurora,pastoralScene.paint):null;
+    const ic=icons[i],tint=P.iconLighting?iconTint(ic.x+ic.w/2,ic.y+ic.h*.3,aurora,pastoralScene.paint,!native):null;
     if(native){
       if(tint)colors.push(tint.map(v=>v.toString(16).padStart(2,'0')).join(''));
     }else{

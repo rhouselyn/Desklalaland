@@ -222,6 +222,7 @@ static class Settings
 {
     static readonly string FilePath = Path.Combine(Log.DataDir, "settings.json");
     public static string Theme = "pastoral";
+    public static bool WallpaperEnabled = true;
     public static string Lang = "auto";                // 界面语言："auto"（跟随系统）或 I18n.Supported 里的一种
     public static Dictionary<string, Dictionary<string, object>> Params = new Dictionary<string, Dictionary<string, object>>();
     public static Dictionary<string, object> Pet = DesktopPet.Defaults();
@@ -237,6 +238,7 @@ static class Settings
             if (root == null) return;
             object v;
             if (root.TryGetValue("theme", out v) && v is string) Theme = (string)v;
+            if (root.TryGetValue("wallpaperEnabled", out v) && v is bool) WallpaperEnabled = (bool)v;
             if (root.TryGetValue("lang", out v) && v is string) Lang = (string)v;
             if (root.TryGetValue("trail", out v)) Trail=DesktopTrails.Restore(v as Dictionary<string,object>);
             bool hasPet = root.TryGetValue("pet", out v) && v is Dictionary<string, object>;
@@ -274,7 +276,7 @@ static class Settings
         try
         {
             Directory.CreateDirectory(Log.DataDir);
-            File.WriteAllText(FilePath, Json.Stringify(Json.Obj("version", 1, "theme", Theme, "lang", Lang, "params", Params,"pet",Pet,"trail",Trail)), new UTF8Encoding(false));
+            File.WriteAllText(FilePath, Json.Stringify(Json.Obj("version", 1, "theme", Theme, "wallpaperEnabled", WallpaperEnabled, "lang", Lang, "params", Params,"pet",Pet,"trail",Trail)), new UTF8Encoding(false));
         }
         catch (Exception ex) { Log.Write("保存设置失败：" + ex.Message); }
     }
@@ -341,8 +343,8 @@ static class I18n
 }
 
 // 整个程序的生命周期：托盘图标常驻；壁纸窗口没了就重新建一个
-// 打开菜单的方式：托盘图标左键 / 右键、快捷键 Ctrl+Alt+H（或 --menu）
-// 打开设置的方式：双击程序（没运行就先启动再打开）、双击托盘图标、菜单 → 设置…（或 --settings）
+// 打开菜单的方式：托盘图标右键、快捷键 Ctrl+Alt+H（或 --menu）
+// 打开设置的方式：双击程序、单击托盘图标左键、菜单 → 设置…（或 --settings）
 class HostContext : ApplicationContext
 {
     public const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run", RunName = "DesklandPreview";
@@ -351,7 +353,7 @@ class HostContext : ApplicationContext
 
     readonly string pageDir;
     readonly NotifyIcon tray;
-    readonly MenuItem pauseItem, autoStartItem, settingsItem, reloadItem, exitItem;
+    readonly ToolStripMenuItem wallpaperItem, pauseItem, autoStartItem, settingsItem, reloadItem, exitItem;
     readonly System.Windows.Forms.Timer watch;
     readonly EventWaitHandle exitEvent, menuEvent, settingsEvent, reloadEvent;
     readonly HotkeyWindow hotkey = new HotkeyWindow();
@@ -395,14 +397,15 @@ class HostContext : ApplicationContext
         hotkey.Pressed += delegate { ShowMenu(); };
         Log.Write(hotkeyOk ? "快捷键 Ctrl+Alt+H 已注册" : "快捷键 Ctrl+Alt+H 注册失败（可能被其他程序占用）");
 
-        pauseItem = new MenuItem(I18n.T("trayPause"), delegate
+        wallpaperItem = new ToolStripMenuItem("", null, delegate { SetWallpaperEnabled(!Settings.WallpaperEnabled); });
+        pauseItem = new ToolStripMenuItem(I18n.T("trayPause"), null, delegate
         {
             manualPause = !manualPause;
             pauseItem.Checked = manualPause;
             if (form != null) form.SetManualPause(manualPause);
             desktopTrails.Suspend(manualPause||Native.ForegroundIsFullscreen());
         });
-        autoStartItem = new MenuItem(I18n.T("trayAutostart"), delegate { SetAutoStart(!autoStartItem.Checked); });
+        autoStartItem = new ToolStripMenuItem(I18n.T("trayAutostart"), null, delegate { SetAutoStart(!autoStartItem.Checked); });
         autoStartItem.Checked = IsAutoStart();
         if (autoStartItem.Checked && AutoStartValue() != "")
         {
@@ -419,22 +422,26 @@ class HostContext : ApplicationContext
             }
             catch (Exception ex) { Log.Write("迁移开机自动启动失败，保留原启动项：" + ex.Message); }
         }
-        settingsItem = new MenuItem(I18n.T("traySettings"), delegate { OpenSettings(); });
-        settingsItem.DefaultItem = true;                // 粗体：主入口
+        settingsItem = new ToolStripMenuItem(I18n.T("traySettings"), null, delegate { OpenSettings(); });
+        settingsItem.Font = new Font(settingsItem.Font, FontStyle.Bold);
 
         tray = new NotifyIcon();
         tray.Icon = AppIcon.Create();
         tray.Text = "desklalaland";
-        tray.ContextMenu = new ContextMenu(new[] {
+        // ToolStrip 菜单避免旧式原生菜单与隐藏托盘弹层争夺鼠标捕获。
+        tray.ContextMenuStrip = new ContextMenuStrip();
+        tray.ContextMenuStrip.Items.AddRange(new ToolStripItem[] {
             settingsItem,
+            wallpaperItem,
             pauseItem,
-            reloadItem = new MenuItem(I18n.T("trayReload"), delegate { if (form != null) form.Reload(); }),
+            reloadItem = new ToolStripMenuItem(I18n.T("trayReload"), null, delegate { ReloadWallpaper(); }),
             autoStartItem,
-            new MenuItem("-"),
-            exitItem = new MenuItem(I18n.T("trayExit"), delegate { Exit(); }),
+            new ToolStripSeparator(),
+            exitItem = new ToolStripMenuItem(I18n.T("trayExit"), null, delegate { Exit(); }),
         });
-        tray.MouseUp += delegate(object s, MouseEventArgs e) { if (e.Button == MouseButtons.Left) ShowMenu(); };
-        tray.DoubleClick += delegate { OpenSettings(); };   // 双击托盘图标：直接打开设置
+        tray.ContextMenuStrip.Opening += delegate { autoStartItem.Checked = IsAutoStart(); SyncWallpaperState(); };
+        tray.MouseUp += delegate(object s, MouseEventArgs e) { if (e.Button == MouseButtons.Left) OpenSettings(); };
+        SyncWallpaperState();
         tray.Visible = true;
         ShowWelcomeOnce(hotkeyOk);
 
@@ -454,6 +461,46 @@ class HostContext : ApplicationContext
         reloadItem.Text = I18n.T("trayReload");
         autoStartItem.Text = I18n.T("trayAutostart");
         exitItem.Text = I18n.T("trayExit");
+        SyncWallpaperState();
+    }
+
+    void SyncWallpaperState()
+    {
+        wallpaperItem.Text = I18n.T(Settings.WallpaperEnabled ? "trayDisableWallpaper" : "trayEnableWallpaper");
+        pauseItem.Enabled = Settings.WallpaperEnabled;
+        pauseItem.Checked = manualPause;
+        if (settingsWin != null) settingsWin.Post(Json.Stringify(Json.Obj("t", "wallpaperState", "enabled", Settings.WallpaperEnabled)));
+    }
+
+    void SetWallpaperEnabled(bool enabled)
+    {
+        if (exiting) return;
+        Settings.WallpaperEnabled = enabled;
+        nextStart = DateTime.MaxValue;
+        restarts.Clear();
+        if (form != null && (!enabled || !form.IsRunning))
+        {
+            var old = form;
+            form = null; // 主动停用不触发自动重建。
+            old.Shutdown();
+            old.Dispose();
+        }
+        if (enabled)
+        {
+            manualPause = false;
+            if (form == null) StartForm();
+            else form.SetManualPause(false);
+        }
+        ApplyTaskbar();
+        SyncWallpaperState();
+        SaveSoon();
+        Log.Write(enabled ? "已启用壁纸" : "已停用壁纸，恢复系统背景");
+    }
+
+    void ReloadWallpaper()
+    {
+        SetWallpaperEnabled(true);
+        if (form != null && form.IsRunning) form.Reload();
     }
 
     // ---------------------------------------------------------------- 设置窗口
@@ -536,7 +583,7 @@ class HostContext : ApplicationContext
             case "hello":
                 Rectangle scr = Screen.PrimaryScreen.Bounds;
                 settingsWin.Post(Json.Stringify(Json.Obj("t", "init", "theme", Settings.Theme, "params", Settings.Params,
-                    "screen", Json.Obj("w", scr.Width, "h", scr.Height), "autostart", IsAutoStart(), "onBattery", OnBattery,
+                    "screen", Json.Obj("w", scr.Width, "h", scr.Height), "autostart", IsAutoStart(), "onBattery", OnBattery, "wallpaperEnabled", Settings.WallpaperEnabled,
                     "autostartWarn", autoStartSw != null, "autostartSw", autoStartSw ?? "",
                     "lang", Settings.Lang, "langEff", I18n.Code, "langSys", I18n.Sys)));
                 if (updateVersion != null) PostUpdateState();
@@ -544,6 +591,13 @@ class HostContext : ApplicationContext
                 settingsWin.Post(desktopPet.Message());
                 settingsWin.Post(desktopTrails.Message());
                 if(openPetsOnHello){settingsWin.Post("{\"t\":\"openPets\"}");openPetsOnHello=false;}
+                break;
+            case "wallpaperEnabled":
+                object enabled;
+                if (m.TryGetValue("v", out enabled) && enabled is bool) SetWallpaperEnabled((bool)enabled);
+                break;
+            case "reloadWallpaper":
+                ReloadWallpaper();
                 break;
             case "trailSet": {
                 object key,value;if(!m.TryGetValue("key",out key)||!m.TryGetValue("value",out value)||!(key is string)||!DesktopTrails.Valid((string)key,value))return;
@@ -895,6 +949,7 @@ class HostContext : ApplicationContext
     void StartForm()
     {
         nextStart = DateTime.MaxValue;
+        if (exiting || !Settings.WallpaperEnabled || form != null) return;
         if (!ThemeAllowed(Settings.Theme)) Settings.Theme = ThemeAllowed("beach") ? "beach" : "meadow";
         ApplyTaskbar();
         string page = ThemeAllowed(Settings.Theme) ? Themes.PageFor(pageDir, Settings.Theme) : null;
@@ -908,6 +963,7 @@ class HostContext : ApplicationContext
         form.SettingsJson = SettingsMessage;
         form.WorldChanged += delegate(string raw) { if (settingsWin != null) settingsWin.Post("{\"t\":\"world\",\"v\":" + raw + "}"); };
         form.IconsChanged += delegate(string json) { if (settingsWin != null) settingsWin.Post(json); };
+        form.ScreenChanged += delegate(string json) { if (settingsWin != null) settingsWin.Post(json); };
         form.RecordProgress += delegate(string p) { if (settingsWin != null) settingsWin.Post("{\"t\":\"recProgress\",\"p\":" + p + "}"); };
         form.HandleDestroyed += OnFormGone;
         form.Show();
@@ -919,17 +975,15 @@ class HostContext : ApplicationContext
         if (f != form) return;
         form = null;
         dead = f;                                        // 稍后在计时器里释放，避免在销毁回调里重入
-        if (exiting) return;
-        if (f.Fatal) { Exit(); return; }
+        if (exiting || !Settings.WallpaperEnabled) return;
 
         // 1 分钟内反复被销毁：不再重试，避免和资源管理器打架
         restarts.Enqueue(DateTime.Now);
         while (restarts.Count > 0 && (DateTime.Now - restarts.Peek()).TotalSeconds > 60) restarts.Dequeue();
-        if (restarts.Count > 5)
+        if (f.Fatal || restarts.Count > 5)
         {
-            Log.Write("壁纸窗口 1 分钟内被销毁超过 5 次，停止重试");
-            MessageBox.Show(I18n.T("errRebuilt") + "\n\n" + I18n.T("errSeeLog", "path", Log.FilePath), "desklalaland");
-            Exit();
+            Log.Write("壁纸已停止自动重试，可从设置或托盘重新启用");
+            SetWallpaperEnabled(false);
             return;
         }
         Log.Write("壁纸窗口被销毁（资源管理器重建了壁纸层），1 秒后重新挂载");
@@ -939,17 +993,11 @@ class HostContext : ApplicationContext
     void ApplyTaskbar()
     {
         object value;
-        taskbar.SetEnabled(Settings.Theme == "pastoral" && Settings.For("pastoral").TryGetValue("transparentTaskbar", out value) && Equals(value, 1));
+        taskbar.SetEnabled(Settings.WallpaperEnabled && Settings.Theme == "pastoral" && Settings.For("pastoral").TryGetValue("transparentTaskbar", out value) && Equals(value, 1));
     }
 
     void Watch()
     {
-        if (Interlocked.Exchange(ref taskbar.Error, null) != null)
-        {
-            Settings.For("pastoral")["transparentTaskbar"] = 0;
-            SaveSoon();
-            if (settingsWin != null) settingsWin.Post("{\"t\":\"taskbarError\"}");
-        }
         bool onBattery = OnBattery;
         if (lastOnBattery != onBattery)
         {
@@ -962,11 +1010,13 @@ class HostContext : ApplicationContext
         if (exitEvent.WaitOne(0)) { Exit(); return; }
         if (Equals(Settings.Pet["enabled"], 1)) desktopPet.SetFullscreen(Native.ForegroundIsFullscreen());
         desktopTrails.Suspend(manualPause||Native.ForegroundIsFullscreen());
-        if (reloadEvent.WaitOne(0) && form != null) form.Reload();
+        // WebView2 失效或原生句柄已消失时，HandleDestroyed 不一定再次送达。
+        if (form != null && !form.IsRunning) OnFormGone(form, EventArgs.Empty);
+        if (reloadEvent.WaitOne(0)) ReloadWallpaper();
         if (menuEvent.WaitOne(0)) ShowMenu();
         if (settingsEvent.WaitOne(0)) OpenSettings();
         if (DateTime.Now >= saveDue) { saveDue = DateTime.MaxValue; Settings.Save(); }
-        if (form == null && !exiting && DateTime.Now >= nextStart) StartForm();
+        if (form == null && !exiting && Settings.WallpaperEnabled && DateTime.Now >= nextStart) StartForm();
     }
 
     void Exit()
@@ -1059,7 +1109,9 @@ class SettingsForm : Form
         StartPosition = FormStartPosition.CenterScreen;
         float s = Native.GetDpiForSystem() / 96f;       // 进程按物理像素工作，窗口尺寸要自己按缩放比例算
         ClientSize = new Size((int)(1120 * s), (int)(800 * s));     // 左边主题排三列，右边上面预览、下面参数
-        MinimumSize = new Size((int)(940 * s), (int)(680 * s));
+        Rectangle area = Screen.PrimaryScreen.WorkingArea;
+        MinimumSize = new Size(Math.Min((int)(940 * s), area.Width), Math.Min((int)(680 * s), area.Height));
+        Size = new Size(Math.Min(Width, area.Width), Math.Min(Height, area.Height));
         BackColor = Color.White;
 
         web = new WebView2();
@@ -1167,10 +1219,13 @@ class WallpaperForm : Form
     bool selectionDrag;
 
     public bool Fatal { get; private set; }
+    public bool IsRunning { get { return !shuttingDown && !IsDisposed && IsHandleCreated && Native.IsWindow(Handle)
+        && (parentHwnd == IntPtr.Zero || (Native.IsWindow(parentHwnd) && Native.GetParent(Handle) == parentHwnd)); } }
 
     string page;                                        // 当前主题的页面（themes.json 里的 page）
     public Func<string> SettingsJson;                   // 页面就绪时先发给它的设置消息
     public event Action<string> IconsChanged;           // 图标变化时转给设置窗口的预览
+    public event Action<string> ScreenChanged;
     public string LastWorld { get; private set; }
     public event Action<string> WorldChanged;
     public string LastIcons { get { return lastIcons; } }
@@ -1545,7 +1600,7 @@ class WallpaperForm : Form
 
     void PollIcons()
     {
-        if (page == "pastoral.html" && DesktopIconLight.DesktopHasCapture(reader.ListView))
+        if (page == "pastoral.html" && DesktopIconLight.DesktopHasDragCapture(reader.ListView))
         {
             iconLight.SetDesktopCapture(true);
             return;
@@ -1650,8 +1705,26 @@ class WallpaperForm : Form
         base.WndProc(ref m);
     }
 
+    void RefreshScreenBounds()
+    {
+        if (shuttingDown || parentHwnd == IntPtr.Zero || !Native.IsWindow(parentHwnd) || !IsHandleCreated) return;
+        Rectangle current = Screen.PrimaryScreen.Bounds;
+        if (current.Width <= 0 || current.Height <= 0) return;
+        Native.RECT actual;
+        if (screen == current && Native.GetWindowRect(Handle, out actual) && actual.Left == current.Left && actual.Top == current.Top &&
+            actual.Right == current.Right && actual.Bottom == current.Bottom) return;
+        var point = new Native.POINT { X = current.X, Y = current.Y };
+        if (!Native.ScreenToClient(parentHwnd, ref point)) return;
+        if (!Native.SetWindowPos(Handle, IntPtr.Zero, point.X, point.Y, current.Width, current.Height,
+            Native.SWP_NOZORDER | Native.SWP_NOACTIVATE | Native.SWP_SHOWWINDOW | Native.SWP_FRAMECHANGED)) return;
+        screen = current;
+        if (ScreenChanged != null) ScreenChanged(Json.Stringify(Json.Obj("t", "screen", "w", current.Width, "h", current.Height)));
+        Log.Write("恢复壁纸尺寸：" + screen);
+    }
+
     void PollForeground()
     {
+        RefreshScreenBounds();
         if (web.CoreWebView2 == null) return;
         bool pause = manualPause;
         string pauseBy = "";
@@ -1865,7 +1938,7 @@ static class Native
     [DllImport("user32.dll")] public static extern bool IsChild(IntPtr parent, IntPtr child);
     [DllImport("kernel32.dll")] public static extern ushort GetUserDefaultUILanguage();
     public const int GWL_STYLE = -16, GWL_EXSTYLE = -20, WS_EX_LAYERED = 0x00080000;
-    public const uint LWA_ALPHA = 0x2, SWP_NOSIZE = 0x0001, SWP_NOMOVE = 0x0002;
+    public const uint LWA_ALPHA = 0x2, SWP_NOSIZE = 0x0001, SWP_NOMOVE = 0x0002, SWP_NOZORDER = 0x0004;
     public const uint MOD_ALT = 0x1, MOD_CONTROL = 0x2, MOD_NOREPEAT = 0x4000;
     public const int SW_SHOW = 5, SW_RESTORE = 9;
     [DllImport("user32.dll")] public static extern bool RegisterHotKey(IntPtr h, int id, uint modifiers, uint vk);

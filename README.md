@@ -4,7 +4,7 @@
 
 草原人家是随 Windows 桌面图标变化的动态壁纸。边牧带羊群出门，村民在院子里忙活，天黑后有人点起火炬。点一下草地能召来鸟群或流星，拖一个空框还能招来飞碟。独立桌宠会跟着你的键鼠动作，切换壁纸后也能继续陪你。
 
-[光色对比](#从黎明到深夜) · [鼠标怎么玩](#鼠标怎么玩) · [草原人家](#草原人家) · [演示视频](#演示视频) · [桌宠 · 西装梁圣](#桌宠) · [鼠标尾影](#鼠标尾影) · [下载与运行](#下载与运行) · [English](#english)
+[光色对比](#从黎明到深夜) · [鼠标怎么玩](#鼠标怎么玩) · [草原人家](#草原人家) · [演示视频](#演示视频) · [桌宠 · Q版西装梁圣](#桌宠) · [鼠标尾影](#鼠标尾影) · [下载与运行](#下载与运行) · [English](#english)
 
 ![青绿上午的草原人家。村民、牛群、边牧与羊群、屋檐小鸟、鸽群、候鸟、飞碟与怪圈同框。示例图标沿左侧和右上角排列。](docs/images/pastoral-desktop-day.webp)
 
@@ -80,19 +80,19 @@
 
 ## 桌宠
 
-### 西装梁圣
+### Q版西装梁圣
 
-**新安装默认使用西装梁圣。** 蓝西装配白衬衫，食指抵在唇边。左右胸肌带着衣料伸向实际键位，松键后各自回弹。眼睛会跟着光标，鼠标悬停在角色身上时，他会点头。
+**新安装默认使用Q版西装梁圣。** 蓝西装配白衬衫，食指抵在唇边。左右胸肌带着衣料伸向实际键位，松键后各自回弹。眼睛会跟着光标，鼠标悬停在角色身上时，他会点头。
 
-![西装梁圣待机与打字对照。左边是待机姿势，右边用左右胸肌同时压住 A 和 P。](docs/images/liang-sheng-suit.webp)
+![Q版西装梁圣待机与打字对照。左边是待机姿势，右边用左右胸肌同时压住 A 和 P。](docs/images/liang-sheng-suit.webp)
 
 **西装版演示（约 9 秒）**。先演示同时按住 A 和 P、依次松开与连续打字，再演示鼠标跟随和悬停点头。 [播放 MP4](https://rhouselyn.github.io/Desklalaland/docs/videos/liang-sheng-suit.mp4) · [GitHub 文件](docs/videos/liang-sheng-suit.mp4)
 
-### 梁圣大胸肌
+### Q版梁圣大胸肌
 
 他的眼珠跟着光标移动，食指一直抵在唇边，双手保持不动。打字时，两侧壮硕胸肌像软弹簧一样 Q 弹地伸向真实键位，用乳头压下键帽再颤弹回位。试试同时按住 **A** 和 **P**，松开 A 后，负责 A 的胸肌会先弹回；只要 P 还按着，另一侧就继续压键。切换键盘布局或朝向，落点也会跟着变。
 
-![梁圣大胸肌实机对照。左图为待机姿势，右图为同时按住 A 和 P，两侧 Q 弹胸肌各压一键。](docs/images/hush-typist.webp)
+![Q版梁圣大胸肌实机对照。左图为待机姿势，右图为同时按住 A 和 P，两侧 Q 弹胸肌各压一键。](docs/images/hush-typist.webp)
 
 **演示（约 9 秒）**。先演示 A 和 P 同时压键、两侧独立回弹及连续打字，再演示鼠标跟随和悬停点头。点头已加快到约 0.8 秒一次。 [播放 MP4](https://rhouselyn.github.io/Desklalaland/docs/videos/liang-sheng-big-pecs.mp4) · [GitHub 文件](docs/videos/liang-sheng-big-pecs.mp4)
 
@@ -111,6 +111,8 @@
 ## 鼠标尾影
 
 设置页第三个「鼠标尾影」入口可导入图片、GIF 和视频，本地转换、自动去纯色背景。移动时出现，停下后淡出；出现频率最高 60 次/秒，每个落点固定一帧；连续移动时，新落点按时间取下一帧。图片以鼠标位置为中心并保持穿透。可调大小、透明度、快进 / 慢放、停留时长和间距，也可开启「速度跟随」，继承出现时的鼠标速度短暂滑行，逐渐减速淡出。内置「惊鸿一瞥」「捧腹大笑」「奶蛋」三款素材。 [导入接口与格式限制](docs/mouse-trails.md)
+
+尾影按实际合成耗时与回调间隔自动调节 15–60 fps，持续负载时降帧，有余量后逐步恢复；落点密度和淡出时序独立于绘制帧率。
 
 ![鼠标尾影设置与捧腹大笑逐帧效果。速度跟随已开启，尾影沿曲线路径短暂滑行。](docs/images/mouse-trails.webp)
 
@@ -132,7 +134,7 @@ powershell -ExecutionPolicy Bypass -File host\build.ps1
 host\bin\Deskland.exe
 ```
 
-请保持 `host/` 和 `prototype/` 的相对位置。再次运行程序或双击托盘图标进入设置。托盘可暂停、重新载入或退出。也可以运行 `host\bin\Deskland.exe --exit` 退出并恢复 Windows 原壁纸。
+请保持 `host/` 和 `prototype/` 的相对位置。再次运行程序或左键单击托盘图标进入设置，右键打开菜单。设置页和托盘均可启用、停用壁纸；停用后显示 Windows 原背景，桌宠和尾影继续独立运行。“恢复 / 重新载入”可重新启用并恢复缺失的壁纸窗口。也可以运行 `host\bin\Deskland.exe --exit` 退出并恢复 Windows 原壁纸。
 
 需要生成自己的安装包时，运行 `powershell -ExecutionPolicy Bypass -File tools\build-installer.ps1`。安装产物、SHA256 校验及对应源码 ZIP 位于 `dist/`。安装器使用当前用户的 `Programs\desklalaland` 目录，卸载会保留设置。
 
@@ -203,19 +205,19 @@ The default uses a **17:29** fixed clock, a city-level Shenzhen reference locati
 
 ### Desktop pet
 
-#### Liang Sheng in a Suit
+#### Chibi Liang Sheng in a Suit
 
-**Liang Sheng in a Suit is the default companion on new installs.** He wears a blue suit and white shirt, with one finger held to his lips. His pecs stretch the jacket fabric as they reach for the actual keys, then rebound independently when you let go. His eyes track the cursor and he nods when you hover over him.
+**Chibi Liang Sheng in a Suit is the default companion on new installs.** He wears a blue suit and white shirt, with one finger held to his lips. His pecs stretch the jacket fabric as they reach for the actual keys, then rebound independently when you let go. His eyes track the cursor and he nods when you hover over him.
 
-![Liang Sheng in a Suit at rest on the left and holding A and P with both pecs on the right](docs/images/liang-sheng-suit.webp)
+![Chibi Liang Sheng in a Suit at rest on the left and holding A and P with both pecs on the right](docs/images/liang-sheng-suit.webp)
 
 **Suit demo (about 9 seconds).** Watch him hold A and P together, release them one at a time, type a sequence, follow the cursor and nod on hover. [Play MP4](https://rhouselyn.github.io/Desklalaland/docs/videos/liang-sheng-suit.mp4) · [GitHub file](docs/videos/liang-sheng-suit.mp4)
 
-#### Liang Sheng Big Pecs
+#### Chibi Liang Sheng Big Pecs
 
 His eyes follow the cursor while his finger stays against his lips and both hands remain still. When you type, his oversized pecs squash, stretch and bounce toward the real key positions, pressing the keycaps with their nipples before springing back. Hold **A** and **P** together, then release A to watch one pec rebound while the other keeps P held. Both keyboard layouts and orientations use their actual key positions.
 
-![Liang Sheng Big Pecs at rest on the left and holding A and P with two springy pecs on the right](docs/images/hush-typist.webp)
+![Chibi Liang Sheng Big Pecs at rest on the left and holding A and P with two springy pecs on the right](docs/images/hush-typist.webp)
 
 **Demo (about 9 seconds).** Keyboard actions come first: A and P together, independent rebounds and continuous typing. Mouse tracking and hover nodding follow. Nodding now takes about 0.8 seconds per cycle. [Play MP4](https://rhouselyn.github.io/Desklalaland/docs/videos/liang-sheng-big-pecs.mp4) · [GitHub file](docs/videos/liang-sheng-big-pecs.mp4)
 
@@ -228,6 +230,8 @@ The **Pets** tab includes compact 65% and full-size 108-key keyboards, two keybo
 ### Mouse trails
 
 The third settings tab imports images, GIFs and videos into mouse trails, converts them locally and removes solid backgrounds. Emit up to 60 static stamps per second: each stamp keeps its birth frame while new stamps advance through the media. Stamps are centered on the cursor and remain click-through. Adjust size, opacity, playback speed, lifetime and spacing, or enable a brief inertial glide that slows and fades without chasing the cursor. Built-in assets are A fleeting glimpse, Belly laugh and Milky egg. [Import API and limits](docs/mouse-trails.md)
+
+Trail composition adapts between 15 and 60 fps using measured drawing cost and callback timing. It lowers the rate under sustained load and gradually recovers with spare capacity, while stamp density and fade timing stay independent of the rendering rate.
 
 ![Mouse trail settings with Belly laugh emitted as static frames along a curved path. Speed follow is enabled.](docs/images/mouse-trails.webp)
 

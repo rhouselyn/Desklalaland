@@ -1,16 +1,14 @@
 import math
 import os
 import struct
+import tempfile
 from io import BytesIO
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ICON_DIR = os.path.join(ROOT, "src-tauri", "icons")
 SOURCE_ART = os.path.join(ICON_DIR, "source-artwork.png")
-PREVIEW_OUT = os.path.join(
-    r"C:\Users\admin\.gemini\antigravity\brain\9e28e15f-9987-4dd6-a482-8dfb9574ef80\scratch",
-    "kurocat-icon-preview.png",
-)
+PREVIEW_OUT = os.path.join(tempfile.gettempdir(), "kurocat-icon-preview.png")
 
 
 def make_squircle_mask(size: int, box_size: int, power: float = 4.6) -> Image.Image:
@@ -216,9 +214,10 @@ def build_icns(master_mac: Image.Image, out_path: str) -> None:
 
 
 def load_font(size: int, bold: bool = False):
+    font_dir = os.path.join(os.environ.get("WINDIR", ""), "Fonts")
     candidates = [
-        r"C:\Windows\Fonts\segoeuib.ttf" if bold else r"C:\Windows\Fonts\segoeui.ttf",
-        r"C:\Windows\Fonts\arialbd.ttf" if bold else r"C:\Windows\Fonts\arial.ttf",
+        os.path.join(font_dir, "segoeuib.ttf" if bold else "segoeui.ttf"),
+        os.path.join(font_dir, "arialbd.ttf" if bold else "arial.ttf"),
     ]
     for p in candidates:
         if os.path.exists(p):

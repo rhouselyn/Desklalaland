@@ -3,9 +3,9 @@ const path=require('node:path');
 const vm=require('node:vm');
 const root=path.join(__dirname,'..');
 const esbuild=require(path.join(root,'third_party/KuroCat/node_modules/esbuild'));
-const code=esbuild.buildSync({entryPoints:[path.join(root,'third_party/KuroCat/src/catEngine.ts')],bundle:true,write:false,format:'cjs',loader:{'.png':'dataurl'}}).outputFiles[0].text;
+const code=esbuild.buildSync({entryPoints:[path.join(root,'third_party/KuroCat/src/catEngine.ts')],bundle:true,write:false,format:'cjs',loader:{'.png':'dataurl','.webp':'dataurl'}}).outputFiles[0].text;
 const listeners=new Set(),frames=new Map();let next=0,images=0;
-const sandbox={module:{exports:{}},Image:class{constructor(){images++;}},performance:{now:()=>0},
+const sandbox={Path2D:class{},module:{exports:{}},Image:class{constructor(){images++;}},performance:{now:()=>0},
  window:{innerWidth:420,innerHeight:440,devicePixelRatio:1,
   addEventListener:(name,fn)=>{if(name==='resize')listeners.add(fn);},
   removeEventListener:(name,fn)=>{if(name==='resize')listeners.delete(fn);}},

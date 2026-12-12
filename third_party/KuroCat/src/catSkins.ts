@@ -207,8 +207,10 @@ export const DEFAULT_BUILTIN_CATS: CatSkinConfig[] = [
     accentColor: '#7ac7ff',
     accentSideColor: '#4690d8',
   },
-  { id: 'shush', name: '梁圣大胸肌', builtin: true, furColor: '#ffa971', eyeColorTop: '#17151b' },
-  { id: 'shush-suit', name: '西装梁圣', builtin: true, furColor: '#263e80', eyeColorTop: '#17151b' },
+  { id: 'shush', name: 'Q版梁圣大胸肌', builtin: true, furColor: '#ffa971', eyeColorTop: '#17151b' },
+  { id: 'shush-power', name: '宽肩梁圣', builtin: true, furColor: '#ffa971', eyeColorTop: '#17151b' },
+  { id: 'shush-power-suit', name: '宽肩西装梁圣', builtin: true, furColor: '#263046', eyeColorTop: '#17151b' },
+  { id: 'shush-suit', name: 'Q版西装梁圣', builtin: true, furColor: '#263e80', eyeColorTop: '#17151b' },
   {
     id: 'dafeiyu',
     name: '大肥鱼',

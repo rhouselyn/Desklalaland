@@ -3,6 +3,17 @@ const {World,random}=require('../prototype/pastoral-world.js');
 const Village=require('../prototype/pastoral-village.js');
 const selection=require('../prototype/pastoral-selection.js');
 
+// An empty saved village must not keep the relocation stamp from blocking recovery.
+const relocated=new World(317);
+relocated.layout(1600,1000,[]);
+assert(relocated.relocateBuildings([0],false,-10,0));
+const emptySave={...relocated.snapshot(),homes:[],agents:[],torches:[]};
+const recovered=new World(317);
+assert(recovered.restore(emptySave));
+recovered.layout(1600,1000,[]);
+assert.equal(recovered.homes.length,3,'an empty saved village recovers homes despite its placement stamp');
+assert(recovered.agents.length>0,'recovering homes restores their residents');
+
 const w=new World(317);
 w.layout(1600,1000,[{x:12,y:20,w:80,h:75}]);
 const extras={daylight:true,night:false,clouds:[{seed:29,grow:1,x:330,y:180,circles:[[5,-3,16]]}],

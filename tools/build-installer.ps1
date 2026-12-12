@@ -62,11 +62,11 @@ foreach ($theme in $themes) {
 $themeFiles += @('pastoral-village.js','pastoral-selection.js','pastoral-crop-circle.js')
 $themeFiles += @('pets.js','pets.css','pet-preview.js')
 $themeFiles += @('trails.js','trails-core.js','trails.css','trails\bird-dance.png','trails\bird-dance.json','trails\bird-close.png','trails\bird-close.json','trails\bird-round.png','trails\bird-round.json')
-$sources += @('host\DesktopTrails.cs','tools\test-trails.cjs','tools\test-trails.cs','docs\mouse-trails.md')
+$sources += @('host\DesktopTrails.cs','tools\test-trails.cjs','tools\test-trails.cs','tools\test-portability.cjs','docs\mouse-trails.md','docs\runtime-portability.md')
 $sources += @('host\DesktopPet.cs','tools\test-kurocat.cjs','tools\test-pet-settings.cs','tools\test-pet-runtime.ps1','tools\test-pet-render.mjs','tools\test-pet-animation.cjs','tools\test-pet-lifecycle.cjs')
 $sources += @('tools\test-pigeon-flight.cjs','tools\test-flock-relocation.cjs','tools\test-pastoral-selection.cjs')
 $sources += 'tools\test-pastoral-crop-circle.cjs'
-$sources += @('tools\test-icon-light.cs','tools\test-pastoral-icon-selection.cjs')
+$sources += @('tools\test-icon-light.cs','tools\test-wallpaper-recovery.cs','tools\test-pastoral-icon-selection.cjs')
 $sources += @('host\KuroCat\build.ps1','host\KuroCat\build-preview.mjs','host\KuroCat\preview.ts')
 $sources += Get-ChildItem -LiteralPath (Join-Path $root 'third_party\KuroCat') -File -Recurse -Force | Where-Object { $_.FullName -notmatch '\\(node_modules|target|target-win7|dist|dist-web|\.git)\\' } | ForEach-Object { $_.FullName.Substring($root.Length + 1) }
 $sources += $themeFiles | ForEach-Object { 'prototype\' + $_ }

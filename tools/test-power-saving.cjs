@@ -58,6 +58,23 @@ for (const [key, value] of [['showIconClouds',0], ['iconLighting',1]]) {
     } else assert.equal(translations[key].options.length, 2);
   }
 }
+const pastoralSource = fs.readFileSync(path.join(root, 'pastoral-scene.js'), 'utf8');
+const iconLighting = pastoralSource.slice(pastoralSource.indexOf('let hadMeteorLight='), pastoralSource.indexOf('let iconFilterId='));
+const iconMessages = [];
+const nativeScene = {
+  meteorActive: false, trail: null,
+  paint: {night: 1, rake: 0, cloudBody: [.2, .3, .4]},
+  meteorAt() { return this.trail; }
+};
+const nativeIcons = vm.createContext({
+  WALL: true, PREVIEW: false, P: {iconLighting: 1}, icons: [{x: 0, y: 0, w: 48, h: 48}],
+  pastoralScene: nativeScene, window: {chrome: {webview: {postMessage: message => iconMessages.push(message)}}}
+});
+vm.runInContext(iconLighting, nativeIcons);
+vm.runInContext('updateIconLight(0,null)', nativeIcons);
+nativeScene.meteorActive = true; nativeScene.trail = [1, 1, 1];
+vm.runInContext('updateIconLight(100,null)', nativeIcons);
+assert.equal(iconMessages.length, 1, 'click meteors must not refresh native icon-mask windows');
 console.log('PASS: battery freeze, redraw, toggle/reset, AC/manual pause, recording and translations');
 const share = fs.readFileSync(path.join(root, 'share.js'), 'utf8');
 const record = share.slice(share.indexOf('  function record(onProgress)'), share.indexOf('  function recordNow('));

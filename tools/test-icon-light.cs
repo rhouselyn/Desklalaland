@@ -12,6 +12,9 @@ static class Native{
  [DllImport("user32.dll")]public static extern bool IsWindow(IntPtr h);
  [DllImport("user32.dll")]public static extern bool IsWindowVisible(IntPtr h);
  [DllImport("user32.dll")]public static extern bool ShowWindow(IntPtr h,int command);
+ [DllImport("user32.dll")]public static extern IntPtr SetCapture(IntPtr h);
+ [DllImport("user32.dll")]public static extern IntPtr GetCapture();
+ [DllImport("user32.dll")]public static extern bool ReleaseCapture();
  [DllImport("user32.dll")]public static extern bool ClientToScreen(IntPtr h,ref POINT p);
  [DllImport("user32.dll")]public static extern bool ScreenToClient(IntPtr h,ref POINT p);
  [DllImport("user32.dll")]public static extern bool SetLayeredWindowAttributes(IntPtr h,uint color,byte alpha,uint flags);
@@ -30,6 +33,14 @@ static class IconLightTest{
    frame.Location=new Point(-20000,-20000);list.Bounds=new Rectangle(27,41,300,200);frame.Controls.Add(list);
    frame.ShowInTaskbar=false;frame.Show();
    var owner=frame.Handle;var listHandle=list.Handle;
+   Native.SetCapture(listHandle);
+   try{
+    if(Native.GetCapture()!=listHandle)throw new Exception("Test setup could not give the desktop list mouse capture");
+    if(!DesktopIconLight.DesktopHasCapture(listHandle))throw new Exception("An ordinary desktop click must defer overlay updates until capture ends");
+    var dragCapture=typeof(DesktopIconLight).GetMethod("DesktopHasDragCapture");
+    if(dragCapture==null)throw new Exception("Desktop capture must distinguish ordinary clicks from icon drags");
+    if((bool)dragCapture.Invoke(null,new object[]{listHandle}))throw new Exception("An ordinary desktop click must not suspend icon lighting before a drag starts");
+   }finally{Native.ReleaseCapture();}
    var type=typeof(DesktopIconLight).GetNestedType("Patch",BindingFlags.NonPublic);
    using(var patch=(Control)Activator.CreateInstance(type,new object[]{listHandle,new Region(new Rectangle(4,5,20,18))})){
     var bounds=new Rectangle(10,15,32,32);

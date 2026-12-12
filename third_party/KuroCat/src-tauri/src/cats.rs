@@ -415,15 +415,31 @@ pub fn builtin_cats() -> Vec<CatSkinConfig> {
         },
         CatSkinConfig {
             id: "shush".into(),
-            name: "梁圣大胸肌".into(),
+            name: "Q版梁圣大胸肌".into(),
             builtin: true,
             fur_color: "#ffa971".into(),
             eye_color_top: "#17151b".into(),
             ..Default::default()
         },
         CatSkinConfig {
+            id: "shush-power".into(),
+            name: "宽肩梁圣".into(),
+            builtin: true,
+            fur_color: "#ffa971".into(),
+            eye_color_top: "#17151b".into(),
+            ..Default::default()
+        },
+        CatSkinConfig {
+            id: "shush-power-suit".into(),
+            name: "宽肩西装梁圣".into(),
+            builtin: true,
+            fur_color: "#263046".into(),
+            eye_color_top: "#17151b".into(),
+            ..Default::default()
+        },
+        CatSkinConfig {
             id: "shush-suit".into(),
-            name: "西装梁圣".into(),
+            name: "Q版西装梁圣".into(),
             builtin: true,
             fur_color: "#263e80".into(),
             eye_color_top: "#17151b".into(),

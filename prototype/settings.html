@@ -65,6 +65,7 @@
   .switch-row input:focus-visible + .switch { outline: 2px solid var(--muted); outline-offset: 3px; }
   .switch-row.is-disabled { cursor: not-allowed; opacity: .45; }
   .switch-row.is-disabled .switch { background: var(--track); }
+  .wallpaper-controls { display: flex; align-items: center; gap: 16px; margin-top: 16px; }
   button:focus-visible, a:focus-visible { outline: 2px solid var(--muted); outline-offset: 3px; }
 
   /* ---------- 提醒（开机自启被拦） ---------- */
@@ -297,6 +298,10 @@
     <div class="collection-head">
       <h1 data-i18n="collectionTitle">选一片风景。</h1>
       <p data-i18n="collectionSubtitle">让图标成为风景的一部分。</p>
+      <div class="wallpaper-controls">
+        <label class="switch-row"><span data-i18n="wallpaperEnabled">启用壁纸</span><input id="wallpaperEnabled" type="checkbox" role="switch" checked><i class="switch"></i></label>
+        <button class="ghost-btn" id="reloadWallpaper" data-i18n="wallpaperReload">恢复 / 重新载入</button>
+      </div>
     </div>
     <div class="update-notice" id="updateNotice" hidden role="status" aria-live="polite">
       <span class="update-symbol" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13V3m0 0L6.5 6.5M10 3l3.5 3.5"/><path d="M4 12v3.5A1.5 1.5 0 0 0 5.5 17h9a1.5 1.5 0 0 0 1.5-1.5V12"/></svg></span>
@@ -428,10 +433,23 @@ const host = window.chrome && window.chrome.webview;
 const send = m => { if (host) host.postMessage(JSON.stringify(m)); };
 
 const state = { registry0: null, registry: null, theme: 'pastoral', params: {}, screen: null, icons: null,
-  langSetting: 'auto', langSys: 'zh-CN', autostartWarn: false, autostartSw: '',
+  langSetting: 'auto', langSys: 'zh-CN', autostartWarn: false, autostartSw: '', wallpaperEnabled: true,
   updateVersion: '', updateStatus: '', updateProgress: -1, updateError: '' };
 const $ = id => document.getElementById(id);
 const frame = $('preview');
+function syncWallpaper(enabled) {
+  state.wallpaperEnabled = enabled;
+  $('wallpaperEnabled').checked = enabled;
+  if (state.registry) renderThemes();
+}
+$('wallpaperEnabled').addEventListener('change', e => {
+  syncWallpaper(e.target.checked);
+  send({t: 'wallpaperEnabled', v: state.wallpaperEnabled});
+});
+$('reloadWallpaper').addEventListener('click', () => {
+  syncWallpaper(true);
+  send({t: 'reloadWallpaper'});
+});
 
 /* ---------- 界面语言：文字表在 i18n/<语言>.json（ui：界面文字；themes：主题名和参数——简体中文的就是 themes.json 本身） ---------- */
 // 增加语言时同步宿主 I18n.Supported 与体验版导出的语言列表。
@@ -541,7 +559,7 @@ function renderThemes() {
     const locked = th.locked === true, ready = th.status === 'ready', on = th.id === state.theme;
     const label = locked ? t('lockedTitle', { name: th.name }) : th.name;
     return `<button class="theme${on ? ' on' : ''}${locked ? ' locked' : ''}" data-id="${th.id}" data-locked="${locked}" aria-pressed="${on}" aria-label="${label}" ${ready || locked ? '' : 'disabled'}>
-      <div class="theme-copy"><div class="theme-meta"><span class="badge">${t(on ? 'badgeOn' : locked ? 'badgeLocked' : ready ? 'badgeReady' : 'badgeSoon')}</span>
+      <div class="theme-copy"><div class="theme-meta"><span class="badge">${t(on ? (state.wallpaperEnabled ? 'badgeOn' : 'badgeSelected') : locked ? 'badgeLocked' : ready ? 'badgeReady' : 'badgeSoon')}</span>
         <svg class="theme-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></div>
         <div class="name">${th.name}</div></div>
       <div class="thumb" style="background:${th.thumb || '#ccc'}">${thumbUrl(th.thumb, th.id) ? `<img src="${thumbUrl(th.thumb, th.id)}" alt="" decoding="async">` : ''}${locked ? `<span class="lock-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>` : ''}</div></button>`;
@@ -717,7 +735,7 @@ $('updateProgram').addEventListener('click', () => {
 const toPreview = m => { if (frame.contentWindow) frame.contentWindow.postMessage(JSON.stringify(m), '*'); };
 function screenCss() {
   const k = window.devicePixelRatio || 1;
-  return { w: Math.round(state.screen.w / k), h: Math.round(state.screen.h / k) };
+  return { w: state.screen.w / k, h: state.screen.h / k };
 }
 function layoutPreview() {
   if (!state.screen) return;
@@ -857,18 +875,14 @@ $('shareReveal').addEventListener('click', () => send({ t: 'revealShare' }));
 
 /* ---------- 和宿主通信 ---------- */
 function onHost(m) {
+  if(m.t==='screen'){state.screen={w:m.w,h:m.h};layoutPreview();return;}
   if(m.t==='petState'){receivePet(m);return;}
   if(m.t==='trailState'){receiveTrail(m);return;}
   if(m.t==='openPets'){showDesklandSection('pets');return;}
-  if(m.t==='taskbarError'){
-    (state.params.pastoral=state.params.pastoral||{}).transparentTaskbar=0;
-    if(state.theme==='pastoral')renderControls();
-    alert(t('taskbarError'));
-    return;
-  }
   if(m.t==='power'){state.onBattery=!!m.v;toPreview(m);return;}
   if(m.t==='world'){state.world=m.v;if(state.theme==='pastoral'){toPreview(m);updateFoot();}return;}
   if (m.t === 'init') {
+    syncWallpaper(m.wallpaperEnabled !== false);
     state.onBattery=!!m.onBattery;
     state.langSetting = m.lang || 'auto';
     state.langSys = m.langSys || 'zh-CN';
@@ -884,6 +898,8 @@ function onHost(m) {
       showTheme();
       document.documentElement.classList.add('ready');
     });
+  } else if (m.t === 'wallpaperState') {
+    syncWallpaper(m.enabled === true);
   } else if (m.t === 'themeChanged') {
     if (!themeById(m.id) || themeById(m.id).status !== 'ready') return;
     state.theme = m.id;
@@ -915,8 +931,8 @@ function onHost(m) {
 
 // 单独在浏览器里打开时（没有宿主）：用模拟的桌面数据，方便调界面
 function mockHost() {
-  const k = window.devicePixelRatio || 1, W = 1707, H = 1067, r = [];
-  const cell = (c, row) => { const x = 4 + c * 76, y = 6 + row * 100; r.push([x * k, y * k, (x + 76) * k, (y + 92) * k]); };
+  const k = window.devicePixelRatio || 1, W = window.screen.width, H = window.screen.height, r = [];
+  const cell = (c, row) => { const x = 4 + c * 76, y = 6 + row * 100;if(x+76>W||y+92>H)return;r.push([x * k, y * k, (x + 76) * k, (y + 92) * k]); };
   for (let c = 0; c < 4; c++) for (let row = 0; row < 9; row++) cell(c, row);
   for (const [c, row] of [[6, 0], [6, 1], [7, 3], [8, 3], [8, 4], [12, 1], [13, 1], [14, 1], [13, 2], [14, 2], [20, 0], [21, 0], [19, 5], [20, 5]]) cell(c, row);
   const bl = browserLang();

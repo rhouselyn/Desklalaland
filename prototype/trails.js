@@ -23,15 +23,18 @@ function stopTrailPreview(){trailGeneration++;trailPreview?.();trailPreview=null
 async function startTrailPreview(){
   stopTrailPreview();const generation=trailGeneration,canvas=$('trailPreview'),asset=trailState.assets.find(a=>a.id===trailState.v.asset);if(!asset)return;
   const img=new Image();img.src=asset.url;try{await img.decode();}catch{return;}if(generation!==trailGeneration)return;
-  const ctx=canvas.getContext('2d'),playback=new DesklandTrailCore.Playback(asset.delays);let pointer=null,raf=0;
+  const ctx=canvas.getContext('2d'),playback=new DesklandTrailCore.Playback(asset.delays),pacer=new DesklandTrailCore.FramePacer();let pointer=null,raf=0;
   const move=e=>{const r=canvas.getBoundingClientRect();pointer={x:e.clientX-r.left,y:e.clientY-r.top};};const leave=()=>{pointer=null;};
   canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerleave',leave);
   function draw(now){
     raf=requestAnimationFrame(draw);
     const r=canvas.getBoundingClientRect(),dpr=devicePixelRatio||1,pw=Math.round(r.width*dpr),ph=Math.round(r.height*dpr);if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}
-    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,r.width,r.height);const v=trailState.v;
-    for(const stamp of playback.step(now,pointer,v)){const age=now-stamp.born,frame=stamp.frame,scale=v.size/Math.max(asset.width,asset.height),w=asset.width*scale,h=asset.height*scale;ctx.globalAlpha=v.opacity/100*Math.min(1,(v.life-age)/(v.life*.45));ctx.drawImage(img,(frame%asset.cols)*asset.width,Math.floor(frame/asset.cols)*asset.height,asset.width,asset.height,stamp.x-w/2,stamp.y-h/2,w,h);}
+    const v=trailState.v,stamps=playback.step(now,pointer,{...v,spacing:v.spacing/dpr});
+    if(!pacer.ready(now))return;
+    const start=performance.now();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,r.width,r.height);
+    for(const stamp of stamps){const age=now-stamp.born,frame=stamp.frame,scale=v.size/(dpr*Math.max(asset.width,asset.height)),w=asset.width*scale,h=asset.height*scale;ctx.globalAlpha=v.opacity/100*Math.min(1,(v.life-age)/(v.life*.45));ctx.drawImage(img,(frame%asset.cols)*asset.width,Math.floor(frame/asset.cols)*asset.height,asset.width,asset.height,stamp.x-w/2,stamp.y-h/2,w,h);}
     ctx.globalAlpha=1;
+    if(stamps.length)pacer.record(now,performance.now()-start);
   }
   raf=requestAnimationFrame(draw);trailPreview=()=>{cancelAnimationFrame(raf);canvas.removeEventListener('pointermove',move);canvas.removeEventListener('pointerleave',leave);ctx.clearRect(0,0,canvas.width,canvas.height);};
 }

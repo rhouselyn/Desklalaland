@@ -35,6 +35,7 @@ const motion = await new Promise((resolve, reject) => {
    const curve = ctx.bezierCurveTo, ellipse = ctx.ellipse, text = ctx.fillText, clear = ctx.clearRect;
    const tips = {}, legends = {}, pupils = [];
    const eyeHeights = [];
+   let wideEye;
    const emit = (event,payload)=>window.__TAURI_INTERNALS__.invoke('plugin:event|emit',{event,payload});
    const wait = ms=>new Promise(resolve=>setTimeout(resolve,ms));
    let previousTip, chestCount=0;
@@ -51,6 +52,7 @@ const motion = await new Promise((resolve, reject) => {
      return curve.apply(this,args);
    };
    ctx.ellipse = function(...args){
+     if(args[2]===4 && args[3]===4.1) wideEye=args.slice(0,2);
      if(args[2]===19 && args[3]===23){
        pupils.push(args[0]);
        const transform=ctx.getTransform();
@@ -79,9 +81,45 @@ const motion = await new Promise((resolve, reject) => {
        }
        return pupils.slice();
      }
+     const settings=await window.__TAURI_INTERNALS__.invoke('get_settings');
+     // Native relX/relY are pet-local even in a padded, click-through window.
+     const drawImage = ctx.drawImage;
+     const wideNodFrames = new Set();
+     ctx.drawImage = function(image,...args) {
+       if (image.src?.includes('-nod-') && args.length === 8) wideNodFrames.add(args[0]+','+args[1]);
+       return drawImage.call(this,image,...args);
+     };
+     try {
+       for (const catBreed of ['shush-power','shush-power-suit']) {
+         await emit('kuro-settings',{...settings,catBreed,scale:0.53,keyboardLayout:'65'});
+         await emit('kuro-cursor',{relX:-1,relY:-1,overCat:false});
+         await wait(350);
+         const looks = [];
+         for(const [relX,relY] of [[-1,.3],[2,.3],[.5,-1],[.5,2]]) {
+           await emit('kuro-cursor',{relX,relY,overCat:false});
+           await wait(140);
+           looks.push(wideEye);
+         }
+         if(!looks.every(Boolean) || looks[1][0]-looks[0][0]<10 || looks[3][1]-looks[2][1]<3)
+           throw Error(catBreed+' failed to look toward the cursor');
+         wideNodFrames.clear();
+         await emit('kuro-cursor',{relX:0.48,relY:0.3,overCat:false});
+         await wait(1000);
+         if (wideNodFrames.size < 5) throw Error(catBreed+' failed to nod at 53% scale');
+         const centered = wideEye.slice();
+         await emit('kuro-cursor',{relX:0.53,relY:0.50,overCat:false});
+         await wait(220);
+         if (wideEye[0]!==centered[0] || wideEye[1]!==centered[1])
+           throw Error(catBreed+' gaze shifted during hover');
+         await emit('kuro-cursor',{relX:2,relY:0.3,overCat:false});
+         await wait(250);
+         if (wideEye[0]<centered[0]+5) throw Error(catBreed+' gaze did not resume on exit');
+       }
+     } finally { ctx.drawImage = drawImage; }
+     await emit('kuro-settings',{...settings,catBreed:'shush-suit'});
+     await wait(150);
      const left=Math.min(...await sampleGaze(-1));
      const right=Math.max(...await sampleGaze(2));
-     const settings=await window.__TAURI_INTERNALS__.invoke('get_settings');
      const errors=[],returns=[];
      const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
      for(const breed of ['shush','shush-suit']) for(const [layout,orientation] of [['108','viewer'],['65','cat']]){
@@ -123,13 +161,13 @@ const motion = await new Promise((resolve, reject) => {
      const nod=await hoverAt(.5,.39,1450);
      const gazeCenter=pupils.at(-1);
      await hoverAt(.62,.39,180);
-     const gazeStill=pupils.at(-1);
+     const gazeRight=pupils.at(-1);
      const leaves=await hoverAt(.5,.81,850);
      const peaks=nod.filter((p,i)=>i>0&&i<nod.length-1&&p.y>idle.at(-1).y+3&&p.y>nod[i-1].y&&p.y>=nod[i+1].y);
      return {left,right,errors,returns,nodStart:nod[0].y,nodLow:Math.max(...nod.map(p=>p.y)),nodEnd:nod.at(-1).y,
        nodPeriods:peaks.slice(1).map((p,i)=>p.time-peaks[i].time),
        idle:idle.at(-1).y,leftHead:leaves.at(-1).y,constantScale:nod.every(p=>p.scale===idle.at(-1).scale),
-       headInFront:nod.filter(p=>p.y>idle.at(-1).y+2).every(p=>p.chestCount===2),gazeCenter,gazeStill};
+       headInFront:nod.filter(p=>p.y>idle.at(-1).y+2).every(p=>p.chestCount===2),gazeCenter,gazeRight};
    } finally {ctx.bezierCurveTo=curve;ctx.ellipse=ellipse;ctx.fillText=text;ctx.clearRect=clear;}
  })()`,awaitPromise:true,returnByValue:true}}));
 });
@@ -140,7 +178,7 @@ assert(pose.right>pose.left+30 && pose.errors.every(d=>d<8) && pose.returns.ever
 assert(pose.nodLow>pose.nodStart+4 && pose.constantScale, 'hovering must dip the head without scaling it: '+JSON.stringify(pose));
 assert(pose.nodPeriods.length>0&&pose.nodPeriods.every(t=>t>650&&t<1000),'hover nod cycle should be about 0.8 seconds: '+JSON.stringify(pose));
 assert(pose.headInFront, 'the nodding head must be drawn above both chest muscles');
-assert.equal(pose.gazeStill,pose.gazeCenter,'pupils must keep looking forward while hovering');
+assert.equal(pose.gazeRight,pose.gazeCenter,'pupils must keep looking forward while hovering');
 assert(Math.abs(pose.leftHead-pose.idle)<.1, 'moving onto the keyboard must let the head settle');
 console.log('PASS: pupils follow cursor; left/right chest contacts A/Q/P keycaps in both layouts and rebounds',pose);
 assert(!animation.exceptionDetails,JSON.stringify(animation.exceptionDetails));

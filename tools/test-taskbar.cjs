@@ -14,9 +14,12 @@ for (const theme of themes.filter(t => t.id !== 'pastoral'))
 for (const lang of ['zh-CN', 'en']) {
   const text = JSON.parse(fs.readFileSync(path.join(root, 'i18n', lang + '.json')));
   assert.equal(text.themes.pastoral.params.transparentTaskbar.options.length, 2);
-  assert(text.ui.taskbarError);
 }
-console.log('PASS: taskbar defaults, theme scope and translations');
+const host = fs.readFileSync(path.join(root, '..', 'host', 'DesktopHost.cs'), 'utf8');
+const settingsPage = fs.readFileSync(path.join(root, 'settings.html'), 'utf8');
+assert(!host.includes('taskbar.Error'), 'native failures must not overwrite the saved preference');
+assert(!settingsPage.includes('taskbarError'), 'native failures must not switch off the control');
+console.log('PASS: taskbar preference, defaults, theme scope and translations');
 
 async function live() {
   const port = process.env.DESKLAND_CDP_PORT || '9237';

@@ -44,7 +44,7 @@ const keys=[...read('prototype/pets.js').matchAll(/t\('(pet\w+|pet_\w+|pets\w*)'
 for(const lang of ['zh-CN','en']){
  const ui=JSON.parse(read('prototype/i18n/'+lang+'.json')).ui;
  for(const key of keys)assert(ui[key],'translation '+key+' '+lang);
- for(const id of ['black','ragdoll','orange_tabby','calico','tuxedo','siamese','shush','shush_suit','dafeiyu'])assert(ui['petName_'+id]);
+ for(const id of ['black','ragdoll','orange_tabby','calico','tuxedo','siamese','shush','shush_suit','shush_power','shush_power_suit','dafeiyu'])assert(ui['petName_'+id]);
 }
 const bridge=read('third_party/KuroCat/src-tauri/src/deskland.rs');
 assert(bridge.includes('WaitForSingleObject')&&bridge.includes('frontend_ready'));

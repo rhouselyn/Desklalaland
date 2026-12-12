@@ -140,7 +140,7 @@
       // 先保留仍然安全的家，图标变化时不重排整座村庄。
       const fits=p=>houseFits(this,p,homes);
       for(const h of this.homes)if(fits(h))homes.push(h);
-      if(!keepBuildings&&homes.length<3){
+      if((!keepBuildings||!homes.length)&&homes.length<3){
         const candidates=[];
         for(let y=55;y<this.height-houseH-24;y+=35)for(let x=35;x<width-houseW-24;x+=35)candidates.push({x,y});
         const anchors=[[.53,.44],[.72,.29],[.64,.67]];

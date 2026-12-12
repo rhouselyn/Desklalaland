@@ -9,12 +9,13 @@ import {
 } from './keyboardLayout';
 import { catAudio } from './audio';
 import { resolveCustomSkin, type CatSkinConfig, type ResolvedSkin } from './catSkins';
+import { drawPowerBody, drawPowerChest, hitsPowerBody, preparePowerNod } from './powerRenderer';
 import { drawChest, drawShushArm, drawShushBody, drawShushHead, type ChestStrike } from './shushRenderer';
 import { DaFeiYuRenderer, type DaFeiYuLayout } from './dafeiyuRenderer';
 
 export const LOGICAL_W = 420;
 export const LOGICAL_H = 440;
-export type CatBreed = 'black' | 'ragdoll' | 'dafeiyu' | 'shush' | 'shush-suit';
+export type CatBreed = 'black' | 'ragdoll' | 'dafeiyu' | 'shush' | 'shush-suit' | 'shush-power' | 'shush-power-suit';
 export type KeyboardOrientation = 'cat' | 'viewer';
 
 interface Vec2 {
@@ -173,11 +174,14 @@ export class KuroCatEngine {
     }
   }
 
-  private get isShush() { return this.catBreed === 'shush' || this.catBreed === 'shush-suit'; }
+  private get isShush() { return this.catBreed === 'shush-power-suit' || this.catBreed === 'shush-power' || this.catBreed === 'shush' || this.catBreed === 'shush-suit'; }
 
   public setCatAppearance(breedId: string, skin?: CatSkinConfig | null): void {
+    if (!this.embedded && (breedId === 'shush-power' || breedId === 'shush-power-suit')) {
+      preparePowerNod(breedId === 'shush-power-suit');
+    }
     if (breedId !== this.catBreed) this.chestStrikes = {left:null,right:null};
-    if (breedId === 'dafeiyu' || breedId === 'shush' || breedId === 'shush-suit') {
+    if (breedId === 'shush-power-suit' || breedId === 'shush-power' || breedId === 'dafeiyu' || breedId === 'shush' || breedId === 'shush-suit') {
       this.catBreed = breedId;
       this.customSkin = null;
     } else if ((breedId === 'black' || breedId === 'ragdoll') && (!skin || skin.builtin)) {
@@ -281,6 +285,7 @@ export class KuroCatEngine {
   }> = [];
 
   // Cursor & 100% live eye tracking + 2.5D head turn
+  private hasWindowCursor = false;
   private cursorRelX = 0.5;
   private cursorRelY = 0.5;
   private cursorOverCat = false;
@@ -720,6 +725,7 @@ export class KuroCatEngine {
   }
 
   public onWindowCursor(relX: number, relY: number, overCat: boolean): void {
+    this.hasWindowCursor = true;
     this.cursorRelX = relX;
     this.cursorRelY = relY;
     this.cursorOverCat = overCat;
@@ -1115,7 +1121,17 @@ export class KuroCatEngine {
       // Use the visible sprite for hover, including when click-through is locked.
       const overHead = ((spriteX - 610) / 425) ** 2 + ((spriteY - 449) / 445) ** 2 < 1;
       const overTorso = ((spriteX - 628) / 425) ** 2 + ((spriteY - 984) / 160) ** 2 < 1;
-      const hovering = !this.embedded && (overHead || overTorso);
+      const wide = this.catBreed === 'shush-power' || this.catBreed === 'shush-power-suit';
+      const size = 0.72;
+      const originX = this.kbCenterX - 225 * size;
+      const originY = this.kbCenterY - this.kbHeight / 2 - 365 * size;
+      let hovering = !this.embedded && (overHead || overTorso);
+      const px = (this.cursorRelX * this.logicalW - originX) / size;
+      const py = (this.cursorRelY * this.logicalH - originY) / size;
+      if (wide) {
+        // The native cursor event already accounts for window padding and pet scale.
+        hovering = !this.embedded && this.hasWindowCursor && hitsPowerBody(px, py, this.catBreed === 'shush-power-suit');
+      }
       const turn = Math.PI * 2;
       this.shushNodPhase = hovering ? (this.shushNodPhase + this.lastDt * turn / 0.8) % turn : 0;
       const nodTarget = (1 - Math.cos(this.shushNodPhase)) / 2;
@@ -1126,6 +1142,18 @@ export class KuroCatEngine {
       const radius = Math.max(65, Math.hypot(dx, dy));
       const gazeX = hovering ? 0 : dx / radius;
       const gazeY = hovering ? 0 : dy / radius;
+      if (wide) {
+        const suited = this.catBreed === 'shush-power-suit';
+        const now = performance.now();
+        drawPowerBody(ctx, originX, originY, size, this.shushNod, suited, hovering ? null : px, py, !this.embedded && this.hasWindowCursor);
+        this.drawKeyboard(ctx);
+        for (const side of ['right', 'left'] as const) {
+          drawPowerChest(ctx, side, originX, originY, size, this.chestStrikes, now, suited);
+        }
+        if (this.showKeyBubbles && !this.privacyMode) this.drawKeyBubbles(ctx);
+        ctx.restore();
+        return;
+      }
       const suited = this.catBreed === 'shush-suit';
       drawShushBody(ctx, x, y, scale, gazeX, gazeY, this.shushNod, suited);
       this.drawKeyboard(ctx);

@@ -24,6 +24,13 @@ class TrailTests {
  [STAThread]static void Main(string[] args){try{Run(args);}catch(Exception ex){Console.WriteLine(ex.GetType().FullName);Console.WriteLine(ex.Message);Console.WriteLine(ex.StackTrace);Environment.ExitCode=1;}}
  static void Run(string[] args){
   Application.EnableVisualStyles();
+  var pacer=new TrailFramePacer();double now=0;int draws=0;
+  Action<double,double,double> drive=(duration,gap,cost)=>{double end=now+duration;for(;now<end;now+=gap)if(pacer.Ready(now)){draws++;pacer.Record(now,cost);}};
+  drive(1000,1000.0/144,2);Check(pacer.FrameRate==60&&draws>=59&&draws<=61,"144Hz input caps composites at 60/s");
+  drive(1800,50,36);Check(pacer.FrameRate<=20,"measured render cost and delayed ticks reduce frame rate");
+  int reduced=pacer.FrameRate;drive(500,1000.0/60,2);Check(pacer.FrameRate==reduced,"short recovery cannot oscillate frame rate");
+  drive(18000,1000.0/60,2);Check(pacer.FrameRate==60,"sustained headroom restores 60fps");
+  now+=1000;drive(200,1000.0/60,2);Check(pacer.FrameRate==60,"idle gap does not reduce frame rate");
   Check(DesktopTrails.Valid("rate",60)&&!DesktopTrails.Valid("asset","../x")&&!DesktopTrails.Valid("rate",61)&&!DesktopTrails.Valid("opacity",Double.NaN),"validate new bounds");
   Check(Equals(DesktopTrails.Restore(Json.Obj("size",120,"enabled",1,"bogus",1))["follow"],0),"legacy settings retain defaults");
   Settings.Trail["enabled"]=1;Settings.Trail["rate"]=60;Settings.Trail["spacing"]=0;
@@ -59,6 +66,11 @@ class TrailTests {
    Check(sprites.Count>=47&&sprites.Count<=49,"60Hz density remains near rate times lifetime");
    Check(overlay.Handle==reused,"steady motion uses one native overlay");
    Console.WriteLine("Native 60Hz simulation: "+renderMs.ToString("F2")+" ms/step, "+"one native overlay");
+   trails.Apply();sprites=(IList)Field(trails,"sprites");var slowPacer=(TrailFramePacer)Field(trails,"pacer");
+   move(0,100,100);
+   for(int i=1;i<=180;i++){double at=i*1000.0/60;move(at,100+i*4,100);slowPacer.Record(at,80);}
+   Check(slowPacer.FrameRate<=20&&sprites.Count>=47&&sprites.Count<=49,"adaptive composition preserves 60Hz birth density: fps="+slowPacer.FrameRate+", stamps="+sprites.Count);
+   move(5000,820,100);Check(sprites.Count==0,"slow rendering still expires stamps by wall time");
    trails.Suspend(true);Check(!((Timer)Field(trails,"timer")).Enabled&&((IList)Field(trails,"frames")).Count==0,"pause releases frames/windows");trails.Suspend(false);
    var imported=(Dictionary<string,object>)Json.Parse(File.ReadAllText(Path.Combine(args[0],"trails","bird-close.json")));imported["png"]="data:image/png;base64,"+Convert.ToBase64String(File.ReadAllBytes(Path.Combine(args[0],"trails","bird-close.png")));trails.Import(imported);
    string custom=(string)Settings.Trail["asset"];Check(custom.StartsWith("custom-")&&File.Exists(Path.Combine(DesktopTrails.DataDir,custom+".png")),"native import persists atlas");

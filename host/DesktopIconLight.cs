@@ -170,7 +170,7 @@ sealed class DesktopIconLight : IDisposable
         if(entries.Count==0||list==IntPtr.Zero)return;
         if(ev==8)
         {
-            if(DesktopHasCapture(list))SetDesktopCapture(true);
+            if(DesktopHasDragCapture(list))SetDesktopCapture(true);
             return;
         }
         if(desktopCapture||(!visible&&!hiddenWithDesktop)||restoring||placementQueued)return;
@@ -218,14 +218,18 @@ sealed class DesktopIconLight : IDisposable
         if(show)RestorePlacement(true);
     }
     public static bool DesktopHasCapture(IntPtr list)
+    { return DesktopHasCapture(list, false); }
+    public static bool DesktopHasDragCapture(IntPtr list)
+    { return DesktopHasCapture(list, true); }
+    static bool DesktopHasCapture(IntPtr list, bool dragOnly)
     {
         if (list == IntPtr.Zero) return false;
         uint process;
         uint thread = GetWindowThreadProcessId(list, out process);
         var info = new GuiThreadInfo { Size = (uint)Marshal.SizeOf(typeof(GuiThreadInfo)) };
         if (thread == 0 || !GetGUIThreadInfo(thread, ref info) || info.Capture == IntPtr.Zero) return false;
-        if (info.Capture == list) return true;
-        // Explorer transfers capture from the desktop list to its OLE drag window.
+        if (info.Capture == list) return !dragOnly;
+        // Explorer transfers capture to its OLE window after an icon drag really starts.
         var name = new System.Text.StringBuilder(32);
         GetClassName(info.Capture, name, name.Capacity);
         return name.ToString() == "CLIPBRDWNDCLASS";

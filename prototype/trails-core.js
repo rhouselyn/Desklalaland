@@ -64,6 +64,34 @@
     const decay=Math.exp(-8*Math.max(0,dt)/1000),travel=(1-decay)/8;
     stamp.x+=stamp.vx*travel;stamp.y+=stamp.vy*travel;stamp.vx*=decay;stamp.vy*=decay;
   }
+  class FramePacer {
+    constructor(){this.rates=[60,45,30,24,20,15];this.level=0;this.next=0;this.lastTick=-1;this.tickMs=0;this.costMs=0;this.overload=this.spare=-1;}
+    get frameRate(){return this.rates[this.level];}
+    ready(now){
+      if(this.lastTick>=0){const gap=now-this.lastTick;
+        if(gap>0&&gap<250)this.tickMs=this.tickMs?this.tickMs+(gap-this.tickMs)*.1:gap;
+        else if(gap>=250){this.tickMs=0;this.overload=this.spare=-1;this.next=now;}
+      }
+      this.lastTick=now;if(now+.01<this.next)return false;
+      const period=1000/this.frameRate;this.next=this.next===0||now-this.next>period*2?now+period:this.next+period;return true;
+    }
+    record(now,milliseconds){
+      this.costMs=this.costMs?this.costMs+(milliseconds-this.costMs)*.15:milliseconds;
+      let period=1000/this.frameRate;
+      if(this.costMs>period*.75||this.tickMs>period*1.2){
+        this.spare=-1;if(this.overload<0)this.overload=now;
+        if(now-this.overload<500||this.level===this.rates.length-1)return;
+        do{this.level++;period=1000/this.frameRate;}while(this.level<this.rates.length-1&&(this.costMs>period*.7||this.tickMs>period*1.1));
+      }else{
+        this.overload=-1;
+        if(this.level===0||this.costMs>500/this.rates[this.level-1]||this.tickMs>1100/this.rates[this.level-1]){this.spare=-1;return;}
+        if(this.spare<0)this.spare=now;
+        if(now-this.spare<3000)return;
+        this.level--;
+      }
+      this.next=now+1000/this.frameRate;this.overload=this.spare=-1;
+    }
+  }
   class Playback {
     constructor(delays){this.delays=delays;this.stamps=[];this.mediaTime=0;this.nextEmit=0;this.previous=null;this.lastTime=null;this.emitted=null;this.moving=false;}
     step(now,pointer,v){
@@ -88,6 +116,6 @@
       return this.stamps;
     }
   }
-  root.DesklandTrailCore={defaults,normalize,removeBackground,convert,frameAt,glide,Playback};
+  root.DesklandTrailCore={defaults,normalize,removeBackground,convert,frameAt,glide,Playback,FramePacer};
   if(typeof module!=='undefined')module.exports=root.DesklandTrailCore;
 })(typeof window==='undefined'?globalThis:window);
