@@ -1,5 +1,5 @@
 const canvas=document.querySelector('#art');
-const gl=canvas.getContext('webgl2',{alpha:true,antialias:false,powerPreference:'low-power',premultipliedAlpha:false});
+const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'low-power',premultipliedAlpha:false});
 const controls={time:document.querySelector('#time'),wind:document.querySelector('#wind'),light:document.querySelector('#light')};
 let realTime=false,paused=false,elapsed=0,previous=0,frame=0,lastDraw=0;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -35,23 +35,21 @@ void main(){gl_Position=vec4(aPosition,0.,1.);}`;
 const fragment=`#version 300 es
 precision highp float;
 uniform sampler2D uPhoto;
-uniform vec2 uSize;
+uniform vec2 uSize,uPhotoSize;
 uniform vec4 uRect;
 uniform float uTime,uWind,uDay,uWarm,uTwilight,uNight,uLight;
 out vec4 color;
 float band(float x,float middle,float width){float a=(x-middle)/width;return exp(-a*a*2.);}
 void main(){
   vec2 screen=vec2(gl_FragCoord.x/uSize.x,1.-gl_FragCoord.y/uSize.y);
-  vec2 uv=(screen-uRect.xy)/uRect.zw;
-  float edge=min(min(uv.x,1.-uv.x)*uRect.z*uSize.x,min(uv.y,1.-uv.y)*uRect.w*uSize.y);
-  if(edge<0.){color=vec4(0.);return;}
+  vec2 uv=uRect.xy+screen*uRect.zw;
   // Different crowns breathe at different rates; the anchored lower trunks barely move.
   float tip=1.-.85*smoothstep(.66,.98,uv.y);
   float ripple=sin(uTime*.37+uv.y*14.+sin(uv.x*10.)*1.3)*.58
               +sin(uTime*.23+uv.x*19.-uv.y*8.)*.31
               +sin(uTime*.53-uv.y*27.+uv.x*13.)*.11;
   float drift=sin(uTime*.16+uv.x*8.-uv.y*4.)*.7+sin(uTime*.28+uv.y*12.+uv.x*17.)*.3;
-  vec2 displacement=vec2(ripple*3.8,drift*2.4)*uWind*(.2+.8*tip)/vec2(872.,1177.);
+  vec2 displacement=vec2(ripple*3.8,drift*2.4)*uWind*(.2+.8*tip)/uPhotoSize;
   vec3 photo=texture(uPhoto,clamp(uv+displacement,vec2(.001),vec2(.999))).rgb;
   float sky=smoothstep(.055,.20,photo.b-max(photo.r*.87,photo.g*.91))*smoothstep(.19,.38,photo.b);
   float foliage=1.-sky;
@@ -72,7 +70,7 @@ void main(){
   // Give direct sunlit leaves a restrained glint, without painting over bark.
   float highlights=smoothstep(.37,.74,dot(photo,vec3(.27,.61,.12)))*foliage;
   photo+=highlights*vec3(.085,.061,.021)*warmth;
-  color=vec4(clamp(photo,0.,1.),smoothstep(0.,23.,edge));
+  color=vec4(clamp(photo,0.,1.),1.);
 }`;
 function compile(type,source){const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));return shader}
 const program=gl.createProgram();gl.attachShader(program,compile(gl.VERTEX_SHADER,vertex));gl.attachShader(program,compile(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program);
@@ -81,7 +79,7 @@ gl.useProgram(program);
 const vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
 const attribute=gl.getAttribLocation(program,'aPosition');gl.enableVertexAttribArray(attribute);gl.vertexAttribPointer(attribute,2,gl.FLOAT,false,0,0);
 const uniform=name=>gl.getUniformLocation(program,name);
-const u={size:uniform('uSize'),rect:uniform('uRect'),time:uniform('uTime'),wind:uniform('uWind'),day:uniform('uDay'),warm:uniform('uWarm'),twilight:uniform('uTwilight'),night:uniform('uNight'),light:uniform('uLight')};
+const u={size:uniform('uSize'),photoSize:uniform('uPhotoSize'),rect:uniform('uRect'),time:uniform('uTime'),wind:uniform('uWind'),day:uniform('uDay'),warm:uniform('uWarm'),twilight:uniform('uTwilight'),night:uniform('uNight'),light:uniform('uLight')};
 const photo=new Image();photo.src='assets/canopy-source.webp';
 photo.onload=()=>{const texture=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,photo);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);resize();tick(performance.now())};
 photo.onerror=()=>{document.querySelector('#error').textContent='照片加载失败，请通过程序预览地址打开。';document.querySelector('#error').style.display='grid'};
@@ -89,14 +87,14 @@ function resize(){const pixel=Math.min(devicePixelRatio||1,1.5);const w=Math.rou
 addEventListener('resize',resize);
 function draw(now){if(!photo.complete||!photo.naturalWidth)return;
  const w=canvas.width,h=canvas.height;const aspect=photo.naturalWidth/photo.naturalHeight;
- const fitW=Math.min(w,h*aspect),fitH=Math.min(h,w/aspect);
- const rw=fitW/w,rh=fitH/h;
+ const screenAspect=w/h;
+ const rw=Math.min(1,screenAspect/aspect),rh=Math.min(1,aspect/screenAspect);
  const minutes=updateControls(),hour=minutes/60;
  const day=smooth(5.4,8.2,hour)*(1.-smooth(17.3,20.3,hour));
  const golden=Math.max(smooth(5.6,6.9,hour)*(1.-smooth(8.2,10.,hour)),smooth(15.1,16.5,hour)*(1.-smooth(18.2,19.6,hour)));
  const twilight=Math.max(smooth(18.1,19.2,hour)*(1.-smooth(20.1,21.5,hour)),smooth(4.3,5.4,hour)*(1.-smooth(6.5,7.5,hour)));
  const night=1.-smooth(4.6,7.1,hour)*(1.-smooth(18.8,21.2,hour));
- gl.uniform2f(u.size,w,h);gl.uniform4f(u.rect,(1-rw)/2,(1-rh)/2,rw,rh);
+ gl.uniform2f(u.size,w,h);gl.uniform2f(u.photoSize,photo.naturalWidth,photo.naturalHeight);gl.uniform4f(u.rect,(1-rw)/2,(1-rh)/2,rw,rh);
  gl.uniform1f(u.time,elapsed);gl.uniform1f(u.wind,+controls.wind.value/100);
  gl.uniform1f(u.day,day);gl.uniform1f(u.warm,golden);gl.uniform1f(u.twilight,twilight);gl.uniform1f(u.night,night);
  gl.uniform1f(u.light,+controls.light.value/100);
