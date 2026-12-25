@@ -23,8 +23,10 @@ for(const input of Object.values(controls))input.addEventListener('input',()=>{u
 document.querySelector('#real').onclick=()=>{realTime=true;updateControls();draw(performance.now())};
 document.querySelector('#fixed').onclick=()=>{realTime=false;updateControls();draw(performance.now())};
 document.querySelector('#toggle').onclick=()=>{
-  document.body.classList.toggle('clean');
-  document.querySelector('#toggle').textContent=document.body.classList.contains('clean')?'显示控制':'隐藏控制';
+  const hidden=document.body.classList.toggle('clean');
+  document.querySelector('#panel').inert=hidden;
+  document.querySelector('#panel').setAttribute('aria-hidden',String(hidden));
+  document.querySelector('#toggle').textContent=hidden?'显示控制':'隐藏控制';
 };
 if(!gl){document.querySelector('#error').style.display='grid';throw Error('WebGL2 unavailable')}
 const vertex=`#version 300 es
