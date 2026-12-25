@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>林间天光 · 动态壁纸预览</title>
+<style>
+  *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#18272b;color:#f3f4e9;font-family:system-ui,"Microsoft YaHei",sans-serif}
+  #backdrop{position:fixed;inset:-60px;background:center/cover url('assets/canopy-source.webp');filter:blur(34px) brightness(.62) saturate(.8);transform:scale(1.09)}
+  #art{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #toggle{position:fixed;right:22px;top:22px;z-index:2;background:#111b1bcc;border:1px solid #e6ebd752;color:#fff;border-radius:100px;padding:9px 15px;cursor:pointer;backdrop-filter:blur(12px);font:12px system-ui,"Microsoft YaHei",sans-serif}
+  #panel{position:fixed;left:24px;bottom:24px;z-index:2;width:min(316px,calc(100vw - 48px));padding:21px 22px 17px;border:1px solid #d6edc945;border-radius:17px;background:#0d1c1bca;box-shadow:0 18px 55px #060d0c80;backdrop-filter:blur(24px);transition:opacity .2s,transform .2s}
+  body.clean #panel{opacity:0;pointer-events:none;transform:translateY(12px)}body.wall #panel,body.wall #toggle{display:none}
+  .eyebrow{font-size:10px;letter-spacing:.27em;color:#b5cdb4}h1{font-size:23px;font-weight:500;letter-spacing:.12em;margin:8px 0 5px}p{font-size:11px;line-height:1.6;color:#c2d0c7;margin:0 0 16px}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:13px 0 4px;font-size:12px}output{color:#c3d4b6;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:#c7dcad;cursor:pointer}
+  .buttons{display:flex;gap:7px}.buttons button{flex:1;padding:7px 3px;border:1px solid #d6edc93b;border-radius:7px;color:#e5efdc;background:#d6edc914;cursor:pointer;font:11px system-ui,"Microsoft YaHei",sans-serif}.buttons button.selected{background:#b4d0a34f;border-color:#d6edc976}
+  .foot{font-size:10px;color:#b6c8b7aa;margin-top:14px;border-top:1px solid #ffffff26;padding-top:12px;line-height:1.5}
+  #error{position:fixed;inset:0;display:none;place-items:center;padding:20px;text-align:center;background:#142126;z-index:3}
+  @media (prefers-reduced-motion:reduce){#panel{transition:none}}
+</style>
+</head>
+<body>
+<div id="backdrop"></div><canvas id="art" aria-label="树冠随微风晃动的林间天光"></canvas>
+<button id="toggle" aria-label="显示或隐藏壁纸控制面板">隐藏控制</button>
+<div id="panel"><div class="eyebrow">DESKLALALAND / STUDY 01</div><h1>林间天光</h1><p>树影环抱一条会呼吸的天空。光从枝叶间经过，而不是照亮一切。</p>
+  <div class="row"><span>时间</span><output id="timeValue">16:40</output></div>
+  <div class="buttons"><button id="real" type="button">跟随现实时间</button><button id="fixed" class="selected" type="button">固定时刻</button></div>
+  <input id="time" type="range" min="0" max="1439" value="1000" step="1" aria-label="固定时刻">
+  <div class="row"><label for="wind">风的呼吸</label><output id="windValue">35%</output></div><input id="wind" type="range" min="0" max="100" value="35">
+  <div class="row"><label for="light">透光强度</label><output id="lightValue">50%</output></div><input id="light" type="range" min="0" max="100" value="50">
+  <div class="foot">照片保留原貌 · 缓慢、非同步的枝叶微动 · 暖光只在晨昏出现</div>
+</div><div id="error">无法启动图形预览，请检查浏览器是否支持 WebGL2。</div>
+<script type="module" src="canopy.js"></script>
+</body></html>
